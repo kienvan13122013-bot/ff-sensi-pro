@@ -127,6 +127,10 @@
           <i data-lucide="target" class="w-3.5 h-3.5 shrink-0"></i>
           <span>Thử Kéo Tâm &amp; Mẹo</span>
         </button>
+        <button type="button" data-tab="shop" class="tab-btn shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-gray-300 hover:text-white transition-all flex items-center gap-1.5">
+          <i data-lucide="shopping-bag" class="w-3.5 h-3.5 shrink-0"></i>
+          <span>Shop Acc</span>
+        </button>
         <button type="button" data-tab="admin" class="tab-btn shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-gray-300 hover:text-white transition-all flex items-center gap-1.5">
           <i data-lucide="shield-check" class="w-3.5 h-3.5 shrink-0"></i>
           <span>Admin</span>
@@ -436,6 +440,108 @@
       </div>
     </section>
 
+    <!-- TAB: SHOP ACC -->
+    <section id="tab-shop" class="hidden space-y-5">
+      <!-- Game Selector -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="shopping-bag" class="w-4 h-4 text-orange-400"></i>
+              Shop Acc Game Tự Động
+            </h3>
+            <p class="text-xs text-gray-400 mt-0.5">Chọn tựa game và mức giá, sau đó bấm vào 1 trong 10 ô vuông để nhập mật khẩu nhận tài khoản.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" data-shop-game="roblox" class="shop-game-btn px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-bold transition-all bg-orange-500/20 border-orange-500 text-orange-300">
+              Roblox Blox Fruit
+            </button>
+            <button type="button" data-shop-game="ff" class="shop-game-btn px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-bold transition-all bg-white/5 border-white/10 text-gray-300 hover:text-white">
+              Free Fire
+            </button>
+          </div>
+        </div>
+
+        <!-- Price Tiers -->
+        <div class="space-y-2">
+          <div class="text-xs font-semibold text-gray-300">Chọn mức giá:</div>
+          <div id="shopPriceGrid" class="flex flex-wrap gap-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 10 Square Boxes Grid -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h4 id="shopGridTitle" class="text-sm font-bold text-white">Roblox Blox Fruit — Gói 50.000đ (10 ô)</h4>
+          <span class="text-[11px] px-2.5 py-1 rounded-full bg-orange-500/15 text-orange-300 border border-orange-500/30 font-semibold">10 Ô Vuông</span>
+        </div>
+
+        <div id="shopBoxesGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Shop Box Password Modal -->
+    <div id="shopModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+      <div class="w-full max-w-md glass-card rounded-2xl p-5 space-y-4 border border-orange-500/30 shadow-2xl">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span id="shopModalBadge" class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-300 border border-orange-500/30">Roblox Blox Fruit</span>
+            <h4 id="shopModalTitle" class="text-base font-extrabold text-white mt-1">Ô số #1 — 50.000đ</h4>
+          </div>
+          <button type="button" id="btnCloseShopModal" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Locked View -->
+        <form id="shopUnlockForm" class="space-y-3">
+          <div>
+            <label for="shopBoxPassInput" class="block text-xs font-medium text-gray-300 mb-1.5">Nhập mật khẩu để mở ô này</label>
+            <input
+              id="shopBoxPassInput"
+              type="text"
+              autocomplete="off"
+              placeholder="Nhập mật khẩu do Admin cung cấp..."
+              class="w-full rounded-xl bg-gray-900 border border-white/10 px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-orange-500"
+            />
+            <p id="shopBoxError" class="hidden text-xs text-red-400 mt-1.5">Mật khẩu không đúng. Vui lòng kiểm tra lại hoặc liên hệ Admin.</p>
+          </div>
+          <button type="submit" class="w-full px-4 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-400 hover:to-red-500 text-white text-sm font-bold shadow-lg shadow-orange-500/20 transition-all">
+            Mở Khóa Tài Khoản
+          </button>
+        </form>
+
+        <!-- Unlocked Account Credentials View -->
+        <div id="shopAccountResult" class="hidden space-y-3">
+          <div class="rounded-xl bg-green-500/10 border border-green-500/30 p-3 text-xs text-green-300 font-semibold flex items-center gap-2">
+            <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i>
+            <span>Mở khóa thành công! Thông tin tài khoản của bạn:</span>
+          </div>
+
+          <div class="space-y-2 text-xs">
+            <div class="rounded-xl bg-white/5 border border-white/10 p-3 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[10px] text-gray-400">Tên đăng nhập</div>
+                <div id="shopResUser" class="text-sm font-bold text-white truncate">user_demo</div>
+              </div>
+              <button type="button" id="btnCopyShopUser" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-semibold text-gray-200">Sao chép</button>
+            </div>
+            <div class="rounded-xl bg-white/5 border border-white/10 p-3 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[10px] text-gray-400">Mật khẩu tài khoản</div>
+                <div id="shopResPass" class="text-sm font-bold text-orange-300 truncate">pass_demo</div>
+              </div>
+              <button type="button" id="btnCopyShopPass" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-semibold text-gray-200">Sao chép</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- TAB 4: ADMIN -->
     <section id="tab-admin" class="hidden space-y-6">
       <!-- Admin Login Card -->
@@ -481,18 +587,16 @@
               <i data-lucide="shield-check" class="w-5 h-5 text-green-400"></i>
             </div>
             <div>
-              <h3 class="text-base font-bold text-white">Quản Lý Gợi Ý Độ Nhạy Theo Dòng Máy</h3>
-              <p class="text-xs text-gray-400">Chỉnh sửa trực tiếp thông số, thêm dòng máy mới hoặc khôi phục mặc định.</p>
+              <h3 class="text-base font-bold text-white">Bảng Điều Khiển Admin</h3>
+              <p class="text-xs text-gray-400">Quản lý thông số độ nhạy và tài khoản / mật khẩu Shop Acc.</p>
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" id="btnAdminAddPreset" class="px-3 py-2 rounded-xl bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-400 hover:to-red-500 text-white text-xs font-bold transition-all flex items-center gap-1.5">
-              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-              Thêm Dòng Máy
+            <button type="button" data-admin-sub="sensi" class="admin-sub-btn px-3 py-2 rounded-xl bg-orange-500/20 border border-orange-500 text-orange-300 text-xs font-bold transition-all">
+              Quản Lý Độ Nhạy
             </button>
-            <button type="button" id="btnAdminResetAll" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-gray-200 text-xs font-semibold transition-all flex items-center gap-1.5">
-              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-              Khôi phục mặc định
+            <button type="button" data-admin-sub="shop" class="admin-sub-btn px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-gray-300 hover:text-white text-xs font-bold transition-all">
+              Quản Lý Shop Acc
             </button>
             <button type="button" id="btnAdminLogout" class="px-3 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-300 text-xs font-semibold transition-all flex items-center gap-1.5">
               <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
@@ -501,8 +605,67 @@
           </div>
         </div>
 
-        <div id="adminPresetList" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <!-- Populated by JS -->
+        <!-- Admin Sub 1: Sensitivity -->
+        <div id="adminSubSensi" class="space-y-4">
+          <div class="flex flex-wrap items-center justify-end gap-2">
+            <button type="button" id="btnAdminAddPreset" class="px-3 py-2 rounded-xl bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-400 hover:to-red-500 text-white text-xs font-bold transition-all flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              Thêm Dòng Máy
+            </button>
+            <button type="button" id="btnAdminResetAll" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-gray-200 text-xs font-semibold transition-all flex items-center gap-1.5">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              Khôi phục mặc định
+            </button>
+          </div>
+          <div id="adminPresetList" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Admin Sub 2: Shop Acc -->
+        <div id="adminSubShop" class="hidden space-y-5">
+          <!-- Auto-generated Passwords Log -->
+          <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3 border border-orange-500/20">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h4 class="text-sm font-bold text-white flex items-center gap-2">
+                  <i data-lucide="key-round" class="w-4 h-4 text-orange-400"></i>
+                  Mật Khẩu Tự Động Tạo Khi Có Người Bấm Ô
+                </h4>
+                <p class="text-[11px] text-gray-400 mt-0.5">Chỉ Admin mới xem được danh sách mật khẩu mở ô vừa được tạo tự động.</p>
+              </div>
+              <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-gray-200 bg-white/5 px-3 py-1.5 rounded-xl border border-white/10">
+                <input type="checkbox" id="chkAutoGenShopPass" checked class="accent-orange-500 w-4 h-4" />
+                <span>Tự tạo mật khẩu khi bấm ô</span>
+              </label>
+            </div>
+            <div id="adminShopLogList" class="space-y-2 max-h-52 overflow-y-auto pr-1">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Edit 10 Boxes -->
+          <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h4 class="text-sm font-bold text-white">Chỉnh Sửa Tài Khoản &amp; Mật Khẩu 10 Ô Vuông</h4>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="adminShopGameSel" class="rounded-xl bg-gray-900 border border-white/10 px-3 py-1.5 text-xs text-white focus:outline-none focus:border-orange-500">
+                  <option value="roblox">Roblox Blox Fruit</option>
+                  <option value="ff">Free Fire</option>
+                </select>
+                <select id="adminShopPriceSel" class="rounded-xl bg-gray-900 border border-white/10 px-3 py-1.5 text-xs text-white focus:outline-none focus:border-orange-500">
+                  <option value="20000">20.000đ</option>
+                  <option value="50000">50.000đ</option>
+                  <option value="100000">100.000đ</option>
+                  <option value="200000">200.000đ</option>
+                  <option value="500000">500.000đ</option>
+                </select>
+              </div>
+            </div>
+            <div id="adminShopBoxesList" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <!-- Populated by JS -->
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -697,8 +860,70 @@
       adminUnlocked: false,
       selectedBrand: 'samsung',
       selectedModelId: 'ss_a52s',
-      modelSearch: ''
+      modelSearch: '',
+      shopGame: 'roblox',
+      shopPrice: '50000',
+      activeShopBoxIndex: null,
+      adminSubTab: 'sensi'
     };
+
+    const SHOP_STORAGE_KEY = 'ff_sensi_shop_v1';
+    const SHOP_GAMES = {
+      roblox: 'Roblox Blox Fruit',
+      ff: 'Free Fire'
+    };
+    const SHOP_PRICES = [
+      { id: '20000', label: '20.000đ' },
+      { id: '50000', label: '50.000đ' },
+      { id: '100000', label: '100.000đ' },
+      { id: '200000', label: '200.000đ' },
+      { id: '500000', label: '500.000đ' }
+    ];
+
+    function buildDefaultShopData() {
+      const boxes = {};
+      ['roblox', 'ff'].forEach(g => {
+        boxes[g] = {};
+        SHOP_PRICES.forEach(p => {
+          boxes[g][p.id] = Array.from({ length: 10 }, (_, idx) => ({
+            index: idx + 1,
+            unlockPass: '',
+            accUser: `${g === 'roblox' ? 'BloxFruit' : 'FFPro'}_${p.id}_${idx + 1}`,
+            accPass: `Pass@${1000 + idx * 111}`,
+            unlocked: false
+          }));
+        });
+      });
+      return {
+        autoGen: true,
+        boxes,
+        logs: []
+      };
+    }
+
+    let shopData = buildDefaultShopData();
+
+    function loadShopData() {
+      try {
+        const raw = localStorage.getItem(SHOP_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.boxes && parsed.boxes.roblox && parsed.boxes.ff) {
+            shopData = parsed;
+          }
+        }
+      } catch (e) {
+        shopData = buildDefaultShopData();
+      }
+    }
+
+    function persistShopData() {
+      try {
+        localStorage.setItem(SHOP_STORAGE_KEY, JSON.stringify(shopData));
+      } catch (e) {
+        // Ignore storage restrictions
+      }
+    }
 
     let chartInstance = null;
 
@@ -829,7 +1054,7 @@
         }
       });
 
-      ['presets', 'details', 'custom', 'practice', 'admin'].forEach(id => {
+      ['presets', 'details', 'custom', 'practice', 'shop', 'admin'].forEach(id => {
         const sec = document.getElementById(`tab-${id}`);
         if (sec) sec.classList.toggle('hidden', id !== tabId);
       });
@@ -844,8 +1069,12 @@
       if (tabId === 'details') {
         renderBrandDetails();
       }
+      if (tabId === 'shop') {
+        renderShop();
+      }
       if (tabId === 'admin' && state.adminUnlocked) {
         renderAdminList();
+        renderAdminShop();
       }
     }
 
@@ -1649,8 +1878,308 @@
       }
     }
 
+    // --- Shop Acc Logic ---
+    function generateRandomPass(prefix) {
+      const num = Math.floor(100000 + Math.random() * 900000);
+      return `${prefix}${num}`;
+    }
+
+    function getPriceLabel(priceId) {
+      const found = SHOP_PRICES.find(p => p.id === priceId);
+      return found ? found.label : priceId;
+    }
+
+    function renderShop() {
+      const priceGrid = document.getElementById('shopPriceGrid');
+      const boxesGrid = document.getElementById('shopBoxesGrid');
+      const titleEl = document.getElementById('shopGridTitle');
+      if (!priceGrid || !boxesGrid || !titleEl) return;
+
+      document.querySelectorAll('.shop-game-btn').forEach(btn => {
+        const active = btn.dataset.shopGame === state.shopGame;
+        btn.className = `shop-game-btn px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-bold transition-all ${
+          active
+            ? 'bg-orange-500/20 border-orange-500 text-orange-300'
+            : 'bg-white/5 border-white/10 text-gray-300 hover:text-white'
+        }`;
+      });
+
+      priceGrid.innerHTML = SHOP_PRICES.map(p => {
+        const active = state.shopPrice === p.id;
+        return `
+          <button type="button" data-shop-price="${p.id}" class="px-3.5 py-2 rounded-xl border text-xs font-bold transition-all ${
+            active
+              ? 'bg-gradient-to-r from-orange-500 to-red-600 border-transparent text-white shadow-md'
+              : 'bg-white/5 border-white/10 text-gray-300 hover:bg-white/10 hover:text-white'
+          }">
+            ${p.label}
+          </button>
+        `;
+      }).join('');
+
+      const priceLabel = getPriceLabel(state.shopPrice);
+      titleEl.textContent = `${SHOP_GAMES[state.shopGame]} — Gói ${priceLabel} (10 ô)`;
+
+      const list = shopData.boxes[state.shopGame][state.shopPrice] || [];
+      boxesGrid.innerHTML = list.map((box, idx) => `
+        <button type="button" data-shop-box="${idx}" class="group rounded-2xl border p-4 min-h-[115px] flex flex-col items-center justify-center gap-2 transition-all ${
+          box.unlocked
+            ? 'bg-green-500/15 border-green-500/40 hover:border-green-400'
+            : 'bg-white/5 border-white/10 hover:border-orange-500/60 hover:bg-orange-500/10'
+        }">
+          <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+            box.unlocked ? 'bg-green-500/20 text-green-300' : 'bg-white/10 text-gray-300'
+          }">
+            Ô #${box.index}
+          </span>
+          <span class="text-base sm:text-lg font-extrabold ${box.unlocked ? 'text-green-300' : 'text-orange-400 group-hover:scale-105 transition-transform'}">
+            ${priceLabel}
+          </span>
+          <span class="text-[11px] ${box.unlocked ? 'text-green-200 font-semibold' : 'text-gray-400'}">
+            ${box.unlocked ? 'Đã mở khóa' : 'Nhập mật khẩu'}
+          </span>
+        </button>
+      `).join('');
+    }
+
+    function openShopBoxModal(idx) {
+      state.activeShopBoxIndex = idx;
+      const box = shopData.boxes[state.shopGame][state.shopPrice][idx];
+      if (!box) return;
+
+      // Auto-generate password when someone clicks a box (if enabled & not yet set)
+      if (shopData.autoGen && !box.unlockPass) {
+        const prefix = state.shopGame === 'roblox' ? 'RB-' : 'FF-';
+        box.unlockPass = generateRandomPass(prefix);
+        const nowStr = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        shopData.logs.unshift({
+          id: String(Date.now()),
+          game: SHOP_GAMES[state.shopGame],
+          price: getPriceLabel(state.shopPrice),
+          boxNum: box.index,
+          pass: box.unlockPass,
+          time: nowStr
+        });
+        if (shopData.logs.length > 30) shopData.logs.length = 30;
+        persistShopData();
+        if (state.adminUnlocked) renderAdminShop();
+      }
+
+      document.getElementById('shopModalBadge').textContent = SHOP_GAMES[state.shopGame];
+      document.getElementById('shopModalTitle').textContent = `Ô số #${box.index} — ${getPriceLabel(state.shopPrice)}`;
+      document.getElementById('shopBoxPassInput').value = '';
+      document.getElementById('shopBoxError').classList.add('hidden');
+
+      const form = document.getElementById('shopUnlockForm');
+      const res = document.getElementById('shopAccountResult');
+
+      if (box.unlocked) {
+        form.classList.add('hidden');
+        res.classList.remove('hidden');
+        document.getElementById('shopResUser').textContent = box.accUser;
+        document.getElementById('shopResPass').textContent = box.accPass;
+      } else {
+        form.classList.remove('hidden');
+        res.classList.add('hidden');
+      }
+
+      const modal = document.getElementById('shopModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeShopModal() {
+      const modal = document.getElementById('shopModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function setupShopEvents() {
+      document.querySelectorAll('.shop-game-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.shopGame = btn.dataset.shopGame;
+          renderShop();
+        });
+      });
+
+      document.getElementById('shopPriceGrid').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-shop-price]');
+        if (!btn) return;
+        state.shopPrice = btn.dataset.shopPrice;
+        renderShop();
+      });
+
+      document.getElementById('shopBoxesGrid').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-shop-box]');
+        if (!btn) return;
+        openShopBoxModal(parseInt(btn.dataset.shopBox, 10));
+      });
+
+      document.getElementById('btnCloseShopModal').addEventListener('click', closeShopModal);
+      document.getElementById('shopModal').addEventListener('click', (e) => {
+        if (e.target.id === 'shopModal') closeShopModal();
+      });
+
+      document.getElementById('shopUnlockForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const idx = state.activeShopBoxIndex;
+        if (idx === null) return;
+        const box = shopData.boxes[state.shopGame][state.shopPrice][idx];
+        const entered = document.getElementById('shopBoxPassInput').value.trim();
+        const errEl = document.getElementById('shopBoxError');
+
+        if (box.unlockPass && entered === box.unlockPass) {
+          box.unlocked = true;
+          persistShopData();
+          errEl.classList.add('hidden');
+          document.getElementById('shopUnlockForm').classList.add('hidden');
+          document.getElementById('shopAccountResult').classList.remove('hidden');
+          document.getElementById('shopResUser').textContent = box.accUser;
+          document.getElementById('shopResPass').textContent = box.accPass;
+          renderShop();
+          showToast('Mở khóa tài khoản thành công!');
+        } else {
+          errEl.classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('btnCopyShopUser').addEventListener('click', () => {
+        const val = document.getElementById('shopResUser').textContent;
+        copyText(val, 'Đã sao chép tên đăng nhập!');
+      });
+
+      document.getElementById('btnCopyShopPass').addEventListener('click', () => {
+        const val = document.getElementById('shopResPass').textContent;
+        copyText(val, 'Đã sao chép mật khẩu tài khoản!');
+      });
+    }
+
+    // --- Admin Shop Management ---
+    function renderAdminShop() {
+      const chk = document.getElementById('chkAutoGenShopPass');
+      const logList = document.getElementById('adminShopLogList');
+      const boxesList = document.getElementById('adminShopBoxesList');
+      const gameSel = document.getElementById('adminShopGameSel');
+      const priceSel = document.getElementById('adminShopPriceSel');
+      if (!chk || !logList || !boxesList || !gameSel || !priceSel) return;
+
+      chk.checked = !!shopData.autoGen;
+
+      if (shopData.logs.length === 0) {
+        logList.innerHTML = '<p class="text-xs text-gray-500 py-2 text-center">Chưa có lượt bấm ô nào được ghi nhận.</p>';
+      } else {
+        logList.innerHTML = shopData.logs.map(item => `
+          <div class="rounded-xl bg-white/5 border border-white/10 p-2.5 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <span class="font-bold text-white">${item.game}</span>
+              <span class="text-gray-400"> • ${item.price} • Ô #${item.boxNum} (${item.time})</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <code class="px-2 py-0.5 rounded bg-orange-500/20 text-orange-300 font-bold">${item.pass}</code>
+              <button type="button" data-copy-log-pass="${item.pass}" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-[11px] font-semibold text-gray-200">Copy</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const g = gameSel.value;
+      const p = priceSel.value;
+      const arr = shopData.boxes[g][p] || [];
+
+      boxesList.innerHTML = arr.map((box, idx) => `
+        <div class="rounded-xl bg-white/5 border border-white/10 p-3 space-y-2.5 text-xs" data-admin-box="${idx}">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-orange-300">Ô #${box.index} (${getPriceLabel(p)})</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-gen-box-pass="${idx}" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-[11px] font-semibold text-gray-200">Tạo MK mới</button>
+              <button type="button" data-save-shop-box="${idx}" class="px-2.5 py-1 rounded-lg bg-orange-500/20 hover:bg-orange-500/30 border border-orange-500/40 text-orange-300 text-[11px] font-bold">Lưu ô</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[10px] text-gray-400 mb-1">MK mở ô</label>
+              <input type="text" data-shop-field="unlockPass" value="${(box.unlockPass || '').replace(/"/g, '&quot;')}" placeholder="Tự tạo khi bấm" class="w-full rounded-lg bg-gray-900 border border-white/10 px-2 py-1.5 text-orange-300 font-bold focus:outline-none focus:border-orange-500" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-gray-400 mb-1">Tên đăng nhập Acc</label>
+              <input type="text" data-shop-field="accUser" value="${(box.accUser || '').replace(/"/g, '&quot;')}" class="w-full rounded-lg bg-gray-900 border border-white/10 px-2 py-1.5 text-white focus:outline-none focus:border-orange-500" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-gray-400 mb-1">Mật khẩu Acc</label>
+              <input type="text" data-shop-field="accPass" value="${(box.accPass || '').replace(/"/g, '&quot;')}" class="w-full rounded-lg bg-gray-900 border border-white/10 px-2 py-1.5 text-white focus:outline-none focus:border-orange-500" />
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function setupAdminShopEvents() {
+      document.querySelectorAll('.admin-sub-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.adminSubTab = btn.dataset.adminSub;
+          document.querySelectorAll('.admin-sub-btn').forEach(b => {
+            const active = b.dataset.adminSub === state.adminSubTab;
+            b.className = `admin-sub-btn px-3 py-2 rounded-xl border text-xs font-bold transition-all ${
+              active
+                ? 'bg-orange-500/20 border-orange-500 text-orange-300'
+                : 'bg-white/5 border-white/10 text-gray-300 hover:text-white'
+            }`;
+          });
+          document.getElementById('adminSubSensi').classList.toggle('hidden', state.adminSubTab !== 'sensi');
+          document.getElementById('adminSubShop').classList.toggle('hidden', state.adminSubTab !== 'shop');
+          if (state.adminSubTab === 'shop') renderAdminShop();
+        });
+      });
+
+      document.getElementById('chkAutoGenShopPass').addEventListener('change', (e) => {
+        shopData.autoGen = e.target.checked;
+        persistShopData();
+        showToast(shopData.autoGen ? 'Đã bật tự động tạo mật khẩu khi bấm ô' : 'Đã tắt tự động tạo mật khẩu');
+      });
+
+      document.getElementById('adminShopGameSel').addEventListener('change', renderAdminShop);
+      document.getElementById('adminShopPriceSel').addEventListener('change', renderAdminShop);
+
+      document.getElementById('adminShopLogList').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-copy-log-pass]');
+        if (!btn) return;
+        copyText(btn.dataset.copyLogPass, 'Đã sao chép mật khẩu mở ô!');
+      });
+
+      document.getElementById('adminShopBoxesList').addEventListener('click', (e) => {
+        const g = document.getElementById('adminShopGameSel').value;
+        const p = document.getElementById('adminShopPriceSel').value;
+        const genBtn = e.target.closest('button[data-gen-box-pass]');
+        const saveBtn = e.target.closest('button[data-save-shop-box]');
+
+        if (genBtn) {
+          const idx = parseInt(genBtn.dataset.genBoxPass, 10);
+          const box = shopData.boxes[g][p][idx];
+          const prefix = g === 'roblox' ? 'RB-' : 'FF-';
+          box.unlockPass = generateRandomPass(prefix);
+          box.unlocked = false;
+          persistShopData();
+          renderAdminShop();
+          renderShop();
+          showToast(`Đã tạo mật khẩu mới cho Ô #${box.index}: ${box.unlockPass}`);
+        } else if (saveBtn) {
+          const idx = parseInt(saveBtn.dataset.saveShopBox, 10);
+          const card = saveBtn.closest('[data-admin-box]');
+          const box = shopData.boxes[g][p][idx];
+          box.unlockPass = card.querySelector('[data-shop-field="unlockPass"]').value.trim();
+          box.accUser = card.querySelector('[data-shop-field="accUser"]').value.trim();
+          box.accPass = card.querySelector('[data-shop-field="accPass"]').value.trim();
+          box.unlocked = false;
+          persistShopData();
+          renderShop();
+          showToast(`Đã lưu thông tin Ô #${box.index}!`);
+        }
+      });
+    }
+
     // --- Event Wiring ---
     function init() {
+      loadShopData();
       loadPresetsFromStorage();
       loadSaved();
       syncDeviceSelect();
@@ -1662,6 +2191,9 @@
       setupAdminEvents();
       setupDetailEvents();
       renderBrandDetails();
+      setupShopEvents();
+      setupAdminShopEvents();
+      renderShop();
 
       if (typeof lucide !== 'undefined') {
         lucide.createIcons();
