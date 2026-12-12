@@ -605,6 +605,25 @@
           </div>
         </div>
 
+        <!-- Admin Sensi AI Master Switch -->
+        <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 border border-orange-500/25">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-orange-500/20 border border-orange-500/30 flex items-center justify-center">
+              <i data-lucide="bot" class="w-5 h-5 text-orange-400"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h4 class="text-sm font-bold text-white">Trợ Lý AI Sensi</h4>
+                <span id="adminSensiStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-green-500/20 text-green-300 border border-green-500/30">Đang BẬT</span>
+              </div>
+              <p class="text-[11px] text-gray-400 mt-0.5">Khi tắt, mọi người đang trò chuyện với Sensi sẽ lập tức bị đẩy ra và nhận thông báo.</p>
+            </div>
+          </div>
+          <button type="button" id="btnAdminToggleSensi" class="px-4 py-2 rounded-xl bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-red-200 text-xs font-bold transition-all">
+            Tắt Sensi AI
+          </button>
+        </div>
+
         <!-- Admin Sub 1: Sensitivity -->
         <div id="adminSubSensi" class="space-y-4">
           <div class="flex flex-wrap items-center justify-end gap-2">
@@ -671,6 +690,79 @@
     </section>
 
   </main>
+
+  <!-- Sensi AI Floating Button -->
+  <button
+    type="button"
+    id="sensiFab"
+    class="fixed bottom-5 left-5 z-40 flex items-center gap-2 px-4 py-3 rounded-full bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-400 hover:to-red-500 text-white text-xs sm:text-sm font-extrabold shadow-2xl shadow-orange-500/40 border border-white/20 transition-all hover:scale-105"
+  >
+    <i data-lucide="bot" class="w-5 h-5"></i>
+    <span>Hỏi Sensi AI</span>
+  </button>
+
+  <!-- Sensi AI Chat Widget -->
+  <div id="sensiChatBox" class="fixed bottom-5 left-5 right-5 sm:right-auto sm:w-96 z-50 hidden flex-col rounded-2xl glass-card border border-orange-500/40 shadow-2xl overflow-hidden max-h-[80vh]">
+    <div class="px-4 py-3 bg-gradient-to-r from-orange-600/90 to-red-700/90 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center">
+          <i data-lucide="bot" class="w-4 h-4 text-white"></i>
+        </div>
+        <div>
+          <h4 class="text-sm font-extrabold text-white leading-none">Sensi AI</h4>
+          <p class="text-[10px] text-orange-100 mt-0.5">Hỗ trợ dùng web &amp; Gợi ý độ nhạy</p>
+        </div>
+      </div>
+      <button type="button" id="btnCloseSensi" class="p-1.5 rounded-lg bg-black/20 hover:bg-black/40 text-white transition-all" title="Đóng">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <div id="sensiMessages" class="flex-1 overflow-y-auto p-3.5 space-y-3 bg-[#0b0e16]/95 min-h-[240px] max-h-[340px] text-xs">
+      <!-- Messages populated by JS -->
+    </div>
+
+    <div class="px-3 py-2 bg-[#0f131d] border-t border-white/10 flex gap-1.5 overflow-x-auto nav-scroll">
+      <button type="button" data-sensi-quick="Cách lên Cao Thủ nhanh nhất" class="shrink-0 px-2.5 py-1 rounded-full bg-white/5 hover:bg-orange-500/20 border border-white/10 text-[11px] text-gray-200 transition-all">Lên Cao Thủ nhanh</button>
+      <button type="button" data-sensi-quick="Combo kỹ năng leo rank Tử Chiến mạnh nhất" class="shrink-0 px-2.5 py-1 rounded-full bg-white/5 hover:bg-orange-500/20 border border-white/10 text-[11px] text-gray-200 transition-all">Combo kỹ năng</button>
+      <button type="button" data-sensi-quick="Gợi ý độ nhạy cho máy Tecno / Infinix / ROG" class="shrink-0 px-2.5 py-1 rounded-full bg-white/5 hover:bg-orange-500/20 border border-white/10 text-[11px] text-gray-200 transition-all">Máy ngoài danh sách</button>
+      <button type="button" data-sensi-quick="Gợi ý đặt tên FF ngầu" class="shrink-0 px-2.5 py-1 rounded-full bg-white/5 hover:bg-orange-500/20 border border-white/10 text-[11px] text-gray-200 transition-all">Đặt tên FF ngầu</button>
+      <button type="button" data-sensi-quick="Bị văng tâm quá đầu phải chỉnh sao?" class="shrink-0 px-2.5 py-1 rounded-full bg-white/5 hover:bg-orange-500/20 border border-white/10 text-[11px] text-gray-200 transition-all">Chống văng tâm</button>
+      <button type="button" data-sensi-quick="Cách mua acc trong Shop Acc" class="shrink-0 px-2.5 py-1 rounded-full bg-white/5 hover:bg-orange-500/20 border border-white/10 text-[11px] text-gray-200 transition-all">Cách dùng Shop Acc</button>
+      <button type="button" data-sensi-quick="Hướng dẫn sử dụng trang web" class="shrink-0 px-2.5 py-1 rounded-full bg-white/5 hover:bg-orange-500/20 border border-white/10 text-[11px] text-gray-200 transition-all">Cách dùng web</button>
+    </div>
+
+    <form id="sensiForm" class="p-2.5 bg-[#090b10] border-t border-white/10 flex items-center gap-2">
+      <input
+        id="sensiInput"
+        type="text"
+        autocomplete="off"
+        placeholder="Hỏi Sensi (VD: máy ASUS ROG 120Hz, cách dùng...)..."
+        class="flex-1 rounded-xl bg-gray-900 border border-white/10 px-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-orange-500"
+      />
+      <button type="submit" class="px-3 py-2 rounded-xl bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-400 hover:to-red-500 text-white text-xs font-bold transition-all shrink-0">
+        Gửi
+      </button>
+    </form>
+  </div>
+
+  <!-- Sensi Disabled Notification Modal -->
+  <div id="sensiDisabledModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm glass-card rounded-2xl p-5 space-y-4 border border-red-500/40 shadow-2xl text-center">
+      <div class="w-12 h-12 rounded-full bg-red-500/20 border border-red-500/30 flex items-center justify-center mx-auto">
+        <i data-lucide="bot-off" class="w-6 h-6 text-red-400"></i>
+      </div>
+      <div class="space-y-1.5">
+        <h4 class="text-base font-extrabold text-white">Trợ Lý Sensi Đã Tạm Tắt</h4>
+        <p class="text-xs text-gray-300 leading-relaxed">
+          Quản trị viên đã tắt tính năng Trợ lý AI Sensi. Phiên trò chuyện của bạn đã được đóng lại.
+        </p>
+      </div>
+      <button type="button" id="btnCloseSensiDisabledModal" class="w-full px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-bold transition-all">
+        Đã hiểu
+      </button>
+    </div>
+  </div>
 
   <footer class="border-t border-white/10 py-4 text-center text-xs text-gray-500">
     FF Sensi Pro • Công cụ gợi ý &amp; tinh chỉnh độ nhạy Free Fire thang 0–200
@@ -868,6 +960,7 @@
     };
 
     const SHOP_STORAGE_KEY = 'ff_sensi_shop_v1';
+    const SENSI_AI_KEY = 'ff_sensi_ai_enabled_v1';
     const SHOP_GAMES = {
       roblox: 'Roblox Blox Fruit',
       ff: 'Free Fire'
@@ -2177,6 +2270,402 @@
       });
     }
 
+    // --- Sensi AI Assistant ---
+    let sensiEnabled = true;
+    let sensiChatOpen = false;
+    let sensiHistory = [
+      {
+        sender: 'sensi',
+        text: 'Xin chào! Mình là **Sensi** — trợ lý AI của trang web. Mình có thể hướng dẫn bạn cách dùng các mục trên web hoặc gợi ý bộ độ nhạy riêng cho những dòng máy chưa có trong danh sách (như ROG Phone, Tecno, Infinix, Pixel, iPad...). Bạn cần mình giúp gì nào?'
+      }
+    ];
+
+    function loadSensiEnabled() {
+      try {
+        const val = localStorage.getItem(SENSI_AI_KEY);
+        if (val === 'false') sensiEnabled = false;
+        else sensiEnabled = true;
+      } catch (e) {
+        sensiEnabled = true;
+      }
+    }
+
+    function setSensiEnabled(enabled, kickWithNotice) {
+      sensiEnabled = !!enabled;
+      try {
+        localStorage.setItem(SENSI_AI_KEY, String(sensiEnabled));
+      } catch (e) {}
+
+      const fab = document.getElementById('sensiFab');
+      const box = document.getElementById('sensiChatBox');
+      const badge = document.getElementById('adminSensiStatusBadge');
+      const toggleBtn = document.getElementById('btnAdminToggleSensi');
+
+      if (sensiEnabled) {
+        if (fab && !sensiChatOpen) fab.classList.remove('hidden');
+        if (badge) {
+          badge.textContent = 'Đang BẬT';
+          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-green-500/20 text-green-300 border border-green-500/30';
+        }
+        if (toggleBtn) {
+          toggleBtn.textContent = 'Tắt Sensi AI';
+          toggleBtn.className = 'px-4 py-2 rounded-xl bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-red-200 text-xs font-bold transition-all';
+        }
+      } else {
+        const wasOpen = sensiChatOpen;
+        sensiChatOpen = false;
+        if (fab) fab.classList.add('hidden');
+        if (box) {
+          box.classList.add('hidden');
+          box.classList.remove('flex');
+        }
+        if (badge) {
+          badge.textContent = 'Đang TẮT';
+          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-500/20 text-red-300 border border-red-500/30';
+        }
+        if (toggleBtn) {
+          toggleBtn.textContent = 'Bật lại Sensi AI';
+          toggleBtn.className = 'px-4 py-2 rounded-xl bg-green-500/20 hover:bg-green-500/30 border border-green-500/40 text-green-200 text-xs font-bold transition-all';
+        }
+        if (kickWithNotice && (wasOpen || state.activeTab !== 'admin')) {
+          const modal = document.getElementById('sensiDisabledModal');
+          if (modal) {
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+          }
+        }
+      }
+    }
+
+    function openSensiChat() {
+      if (!sensiEnabled) {
+        const modal = document.getElementById('sensiDisabledModal');
+        if (modal) {
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        }
+        return;
+      }
+      sensiChatOpen = true;
+      document.getElementById('sensiFab').classList.add('hidden');
+      const box = document.getElementById('sensiChatBox');
+      box.classList.remove('hidden');
+      box.classList.add('flex');
+      renderSensiMessages();
+    }
+
+    function closeSensiChat() {
+      sensiChatOpen = false;
+      const box = document.getElementById('sensiChatBox');
+      box.classList.add('hidden');
+      box.classList.remove('flex');
+      if (sensiEnabled) {
+        document.getElementById('sensiFab').classList.remove('hidden');
+      }
+    }
+
+    function formatSimpleMarkdown(txt) {
+      return txt
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/\*\*(.+?)\*\*/g, '<strong class="text-white">$1</strong>')
+        .replace(/\n/g, '<br>');
+    }
+
+    function renderSensiMessages() {
+      const container = document.getElementById('sensiMessages');
+      if (!container) return;
+      container.innerHTML = sensiHistory.map((m, idx) => {
+        if (m.sender === 'user') {
+          return `
+            <div class="flex justify-end">
+              <div class="max-w-[85%] rounded-2xl rounded-br-sm bg-gradient-to-r from-orange-500 to-red-600 px-3 py-2 text-white leading-relaxed">
+                ${formatSimpleMarkdown(m.text)}
+              </div>
+            </div>
+          `;
+        }
+        return `
+          <div class="flex justify-start">
+            <div class="max-w-[90%] rounded-2xl rounded-bl-sm bg-white/10 border border-white/10 px-3 py-2.5 text-gray-200 leading-relaxed space-y-2">
+              <div>${formatSimpleMarkdown(m.text)}</div>
+              ${m.preset ? `
+                <button type="button" data-sensi-apply="${idx}" class="w-full px-2.5 py-1.5 rounded-lg bg-orange-500/25 hover:bg-orange-500/40 border border-orange-500/40 text-orange-200 text-[11px] font-bold transition-all">
+                  Áp dụng bộ độ nhạy này vào Tùy Chỉnh
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function safeEvalMath(expr) {
+      const cleaned = expr.replace(/×/g, '*').replace(/÷/g, '/').replace(/,/g, '.').trim();
+      if (!/^[0-9+\-*/().\s]+$/.test(cleaned)) return null;
+      try {
+        const res = Function('"use strict"; return (' + cleaned + ')')();
+        if (typeof res === 'number' && isFinite(res)) {
+          return Number.isInteger(res) ? res : Number(res.toFixed(4));
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function generateSensiReply(rawQuery) {
+      const q = rawQuery.toLowerCase().trim();
+
+      // 0. Math calculation
+      const mathMatch = rawQuery.match(/([0-9]+(?:\.[0-9]+)?(?:\s*[+\-*/×÷]\s*[0-9]+(?:\.[0-9]+)?)+)/);
+      if (mathMatch) {
+        const ans = safeEvalMath(mathMatch[1]);
+        if (ans !== null) {
+          return { text: `Kết quả của **${mathMatch[1].trim()}** là **${ans}** nhé!` };
+        }
+      }
+
+      // 1. Time / Date
+      if (/(mấy giờ|hôm nay ngày|ngày bao nhiêu|thứ mấy)/.test(q)) {
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+        const dateStr = now.toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' });
+        return { text: `Bây giờ là **${timeStr}**, ${dateStr}.` };
+      }
+
+      // 1.5. Sensi Persona, Creator, Likes, Personality, Hobbies & Insult Reaction
+      if (/(ngu|ngáo|điên|khùng|xấu tính|vô dụng|cút|phế|óc|đần|tệ quá|rác)/.test(q)) {
+        return {
+          text: 'Ê này nhé! Mình đang rất **tận tâm** hỗ trợ bạn đấy, đừng có ăn nói xúc phạm nhau kiểu đó kẻo mình **nóng máu** lên là không thèm chỉ độ nhạy cho nữa đâu nha! 😤🔥'
+        };
+      }
+
+      if (/(thích mình|thích tôi|thích tao|thích anh|thích em|yêu mình|yêu tôi|yêu tao|có thích|crush)/.test(q)) {
+        return {
+          text: '**Không, xấu như chó, nhưng nếu là Văn Bá Khí thì ok!** 😝'
+        };
+      }
+
+      if (/(ai tạo|tạo ra bạn|tạo ra mày|cha đẻ|chủ nhân|ai làm ra|ai code)/.test(q)) {
+        return {
+          text: 'Người tạo ra mình là **Văn Bá Khí** nhé! Anh ấy đã xây dựng mình để hỗ trợ mọi người dùng trang web và leo rank mượt nhất.'
+        };
+      }
+
+      if (/(tính cách|tính tình|con người bạn)/.test(q)) {
+        return {
+          text: 'Tính cách của mình là **rất tận tâm với công việc**, luôn hết mình hỗ trợ mọi người — nhưng nói trước là nếu bị xúc phạm thì mình sẽ **nóng máu** lên đấy nhé! 🔥'
+        };
+      }
+
+      if (/(sở thích|thích làm gì|rảnh làm gì)/.test(q)) {
+        return {
+          text: 'Sở thích của mình là giúp mọi người chỉnh độ nhạy kéo tâm **Full Đỏ**, ngắm giao diện cam-đen siêu ngầu của trang web, nghe nhạc chill lúc rảnh và nhâm nhi trà sữa trân châu đường đen!'
+        };
+      }
+
+      if (/(bạn là ai|mày là ai|giới thiệu|giới tính|nam hay nữ|trai hay gái|tên gì)/.test(q)) {
+        return {
+          text: 'Mình là **Sensi**, trợ lý AI **nữ** của trang web này, được tạo ra bởi **Văn Bá Khí**! Mình rất tận tâm hỗ trợ bạn về độ nhạy, mẹo leo rank Free Fire, Blox Fruit và nhiều thứ khác nữa.'
+        };
+      }
+
+      // 2. Greetings & Casual Chat
+      if (/^(chào|hello|hi|xin chào|ê|alo|bạn ơi|sensi ơi)/.test(q) && q.length < 30) {
+        return {
+          text: 'Chào bạn! Mình là **Sensi AI** đây. Bạn muốn hỏi về **mẹo leo rank Cao Thủ**, **combo kỹ năng**, **kéo tâm headshot**, **Blox Fruit**, **đặt tên game**, hay cần **gợi ý độ nhạy riêng** cho máy của bạn?'
+        };
+      }
+      if (/(cảm ơn|thank|tks|hay quá|tuyệt|giỏi quá)/.test(q) && q.length < 40) {
+        return { text: 'Không có gì đâu! Chúc bạn leo rank mượt và kéo tâm full đỏ nhé. Cần hỏi gì thêm cứ nhắn mình!' };
+      }
+
+      // 3. Rank climbing (Cao Thủ / Thách Đấu)
+      if (/(cao thủ|thách đấu|leo rank|lên rank|bắn rank|sinh tồn|tử chiến)/.test(q)) {
+        if (q.includes('tử chiến')) {
+          return {
+            text: '**Mẹo leo rank Tử Chiến lên Cao Thủ nhanh:**\n1. **Giữ kinh tế round đầu**: Round 1 mua M500 hoặc USP + Giáp; thắng round 1 là lợi thế lớn.\n2. **Combo kỹ năng chuẩn**: Tatsuya (hoặc Orion) + Kelly + Hayato + Moco để vừa cơ động vừa xuyên giáp.\n3. **Đi cùng đồng đội (Team 4)**: Tránh đi lẻ bị bắt bài, luôn mua bom keo (Gloo Wall) trước khi vào giao tranh.\n4. **Súng meta**: MP40, UMP, M1887 cho cận chiến; Woodpecker hoặc SCAR cho tầm trung.'
+          };
+        }
+        return {
+          text: '**Bí quyết lên Cao Thủ Sinh Tồn nhanh nhất:**\n1. **Nhảy dù thông minh**: Chọn khu vực rìa bản đồ ít người ở bo 1–2 để loot đủ giáp 3, mũ 3 và bom keo.\n2. **Giữ Top 10**: Điểm cộng Sinh Tồn phụ thuộc nhiều vào thứ hạng sống sót — đừng ham giao tranh sớm khi chưa đủ đồ.\n3. **Combo nhân vật an toàn**: K (hồi EP/HP) hoặc Alok + Kelly + Moco + Jota.\n4. **Chiếm vị trí đẹp ở bo cuối**: Luôn di chuyển sớm vào mép bo có nhà hoặc vật cản cao trước khi bo thu.'
+        };
+      }
+
+      // 4. Character Skills & Combos
+      if (/(kỹ năng|nhân vật|combo|alok|tatsuya|orion|kelly|moco|hayato)/.test(q)) {
+        return {
+          text: '**Top Combo Kỹ Năng Free Fire cực mạnh hiện nay:**\n• **Đẩy láo / Cận chiến**: Tatsuya + Kelly + Hayato + Jota (tốc độ cao, hút máu khi hạ địch).\n• **Bền bỉ / Bắn tầm trung**: K (hoặc Alok) + Moco + Laura + D-Bee (bắn cực đầm, tự hồi máu).\n• **Bắt bài Tử Chiến**: Orion + Miguel + Kelly + Andrew (bất tử tạm thời khi áp sát).'
+        };
+      }
+
+      // 5. Headshot / One-shot / Gloo wall techniques
+      if (/(one shot|oneshot|m1887|desert eagle|lục bạc|bom keo|đặt keo|kéo tâm|full đỏ)/.test(q)) {
+        return {
+          text: '**Mẹo kéo tâm Full Đỏ & Đặt keo nhanh:**\n1. **Vị trí tâm**: Đặt tâm trắng ngang ngực/vai địch (hoặc hơi chếch dưới chân ở cự ly siêu gần với M1887), không đặt quá thấp.\n2. **Nhịp vuốt**: Vuốt nút bắn dứt khoát theo hình chữ **J** hoặc kéo thẳng lên trên trong 0.2 giây.\n3. **Đặt bom keo ngồi**: Bắn xong → bấm nút Ngồi → kéo tâm xuống đất + bấm Bom keo cùng lúc rồi bật chạy nhanh.\n4. Nếu thấy tâm văng quá đầu, vào tab **Tùy Chỉnh** giảm **-5** nhé!'
+        };
+      }
+
+      // 6. Cool Game Names
+      if (/(tên|nickname|kí tự|ký tự|đặt tên)/.test(q)) {
+        return {
+          text: '**Gợi ý một số tên Free Fire / Roblox cực ngầu cho bạn:**\n• `么Sát•Thủ亗`\n• `︵✿Độc•Cô✿︵`\n• `⚡Kẻ•Hủy•Diệt⚡`\n• `꧁༺Vô•Tâm༻꧂`\n• `★彡OneShot彡★`\nBạn thích phong cách tên ngắn, tên tiếng Anh hay tên có ký tự đặc biệt nào khác để mình gợi ý thêm?'
+        };
+      }
+
+      // 7. Blox Fruit tips
+      if (/(blox fruit|trái ác quỷ|cày cấp|farm|sea 1|sea 2|sea 3|buddha|kitsune|haki|tộc v4)/.test(q) && !q.includes('shop') && !q.includes('mua acc')) {
+        return {
+          text: '**Mẹo chơi Roblox Blox Fruit nhanh mạnh:**\n• **Farm cấp nhanh nhất**: Dùng trái **Buddha (Phật Tổ)** thức tỉnh chiêu Z + Melee (Sharkman Karate / Godhuman), hoặc dùng **Light / Magma** ở Sea 1.\n• **Cách tăng điểm (Stats)**: Dồn đều vào **Melee** (năng lượng + sát thương đấm) và **Defense** (máu); nếu chơi trái hệ đánh phép thì tăng **Blox Fruit**.\n• **Haki**: Mua Haki Quan Sát & Haki Vũ Trang sớm để né đòn và tăng sát thương.'
+        };
+      }
+
+      // 8. Phone optimization / anti-lag / battery
+      if (/(lag|giật|nóng máy|tụt fps|pin|mượt hơn|tối ưu máy)/.test(q)) {
+        return {
+          text: '**Mẹo giảm lag & chống tụt FPS khi chơi game trên điện thoại:**\n1. Trong Free Fire, đặt **Đồ họa: Standard (Thường)**, **FPS: Cao**, và **Tắt Đổ bóng (Shadow)**.\n2. Tắt các ứng dụng chạy ngầm (TikTok, Facebook) trước khi vào trận.\n3. Không vừa cắm sạc vừa chơi để tránh máy quá nhiệt làm giảm xung nhịp CPU (gây khựng màn hình).\n4. Giữ bộ nhớ trống ít nhất **3–4GB**.'
+        };
+      }
+
+      // 9. Website usage help (Shop Acc, Admin, General)
+      if (q.includes('shop') || q.includes('mua acc') || q.includes('ô vuông')) {
+        return {
+          text: 'Để dùng **Shop Acc**:\n1. Bấm tab **Shop Acc** trên thanh menu.\n2. Chọn **Roblox Blox Fruit** hoặc **Free Fire** rồi chọn mức giá muốn xem.\n3. Bấm vào 1 trong **10 ô vuông**, nhập mật khẩu mở ô do Admin cấp để xem **Tên đăng nhập** và **Mật khẩu tài khoản**!'
+        };
+      }
+
+      if (q.includes('cách dùng') || q.includes('hướng dẫn') || q.includes('hoạt động') || q.includes('sử dụng')) {
+        return {
+          text: 'Trang web có 5 mục chính rất dễ dùng:\n• **Gợi Ý Máy**: Chọn nhanh thông số theo nhóm iPhone, Android, Máy yếu.\n• **Chi Tiết Máy**: Bấm vào từng hãng (Samsung, iPhone, Redmi...) để xem đúng đời máy.\n• **Tùy Chỉnh**: Kéo 6 thanh độ nhạy 0–200, chỉnh cỡ nút bắn và lưu/sao chép.\n• **Thử Kéo Tâm & Mẹo**: Vuốt thử lên đầu mục tiêu để kiểm tra lực tay.\n• **Shop Acc**: Xem 10 ô tài khoản Roblox & Free Fire theo từng mức giá.'
+        };
+      }
+
+      if (q.includes('văng tâm') || q.includes('quá đầu') || q.includes('lệch tâm')) {
+        return {
+          text: 'Nếu bị **văng tâm quá đầu**, bạn vào tab **Tùy Chỉnh** và bấm nút **-5 (Chống văng tâm)** để hạ nhẹ tất cả thanh thông số xuống 5 đơn vị. Ngoài ra, nếu máy dùng màn **90Hz/120Hz**, hãy chọn đúng tần số quét trong mục gợi ý để tâm đầm hơn!'
+        };
+      }
+
+      if (q.includes('dính ngực') || q.includes('không lên đầu') || q.includes('chậm')) {
+        return {
+          text: 'Nếu kéo tâm thấy **chậm hoặc dính ngực**, bạn vào tab **Tùy Chỉnh** bấm **+5 (Tăng tốc kéo)** và giữ kích thước nút bắn khoảng **42% – 46%** để ngón tay vuốt dứt khoát hơn nhé.'
+        };
+      }
+
+      if (q.includes('admin') || q.includes('quản trị')) {
+        return {
+          text: 'Mục **Admin** nằm ở cuối thanh điều hướng (vuốt thanh menu sang phải nếu dùng điện thoại) và được bảo vệ bằng mật khẩu riêng dành cho chủ trang web.'
+        };
+      }
+
+      // 10. Custom sensitivity request for unlisted devices / styles
+      const isPhoneOrSensQuery = /(máy|điện thoại|ram|hz|rog|asus|tecno|infinix|pixel|sony|ipad|tablet|itel|nokia|huawei|oneplus|honor|poco|redmagic|vsmart|độ nhạy|awm|mp40|giả lập|yếu|mượt)/.test(q);
+
+      if (isPhoneOrSensQuery) {
+        let gen = 166, rd = 154, s2 = 172, s4 = 158, awm = 98, fl = 82, btn = 44;
+        let label = 'Máy tùy chỉnh';
+
+        if (/ipad|tablet|máy tính bảng/.test(q)) {
+          gen = 138; rd = 122; s2 = 165; s4 = 150; awm = 95; fl = 85; btn = 40;
+          label = 'iPad / Máy tính bảng';
+        } else if (/rog|redmagic|gaming|144hz|165hz/.test(q)) {
+          gen = 150; rd = 136; s2 = 184; s4 = 168; awm = 100; fl = 90; btn = 42;
+          label = 'Gaming Phone (120Hz–144Hz)';
+        } else if (/tecno|infinix|itel|vsmart|yếu|2gb|3gb|4gb|60hz/.test(q)) {
+          gen = 188; rd = 174; s2 = 186; s4 = 170; awm = 96; fl = 86; btn = 46;
+          label = 'Máy tầm phổ thông / RAM thấp';
+        } else if (/pixel|sony|oneplus|huawei|honor|poco/.test(q)) {
+          gen = 160; rd = 148; s2 = 175; s4 = 160; awm = 100; fl = 84; btn = 43;
+          label = 'Android hiệu năng tốt';
+        }
+
+        if (/120hz|90hz/.test(q) && !/rog|redmagic/.test(q)) {
+          gen = Math.max(80, gen - 5);
+          rd = Math.max(80, rd - 5);
+        }
+        if (/awm|sniper|tầm xa/.test(q)) {
+          awm = 88;
+          s4 = Math.max(100, s4 - 15);
+        }
+
+        const preset = { general: gen, redDot: rd, scope2x: s2, scope4x: s4, sniper: awm, freeLook: fl, fireBtn: btn };
+        return {
+          text: `Gợi ý riêng từ **Sensi** cho **${label}** (thang 0–200):\n• Nhìn xung quanh: **${gen}** | Red Dot: **${rd}**\n• 2x: **${s2}** | 4x: **${s4}** | AWM: **${awm}**\n• Tự do: **${fl}** | Cỡ nút bắn: **${btn}%**\nBạn có thể bấm nút bên dưới để áp dụng thẳng vào bảng Tùy Chỉnh!`,
+          presetName: `Gợi ý Sensi (${label})`,
+          preset
+        };
+      }
+
+      // 11. Smart general conversational fallback
+      return {
+        text: `Mình đã ghi nhận câu hỏi *"${rawQuery}"*! Hiện tại Sensi hoạt động trực tiếp trên trình duyệt nên chuyên sâu nhất về:\n• **Chiến thuật Free Fire**: cách lên Cao Thủ nhanh, combo kỹ năng, kéo tâm M1887/MP40, giảm lag.\n• **Roblox Blox Fruit**: trái ác quỷ, cách farm cấp, tăng điểm.\n• **Gợi ý độ nhạy 0–200** cho mọi dòng máy lạ, **đặt tên game ngầu**, **tính toán nhanh** (VD: \`125 * 8\`) và **hướng dẫn dùng web**.\nBạn muốn mình giải đáp cụ thể chủ đề nào trong số này?`
+      };
+    }
+
+    function setupSensiEvents() {
+      loadSensiEnabled();
+      setSensiEnabled(sensiEnabled, false);
+
+      document.getElementById('sensiFab').addEventListener('click', openSensiChat);
+      document.getElementById('btnCloseSensi').addEventListener('click', closeSensiChat);
+      document.getElementById('btnCloseSensiDisabledModal').addEventListener('click', () => {
+        const modal = document.getElementById('sensiDisabledModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      });
+
+      document.getElementById('btnAdminToggleSensi').addEventListener('click', () => {
+        setSensiEnabled(!sensiEnabled, true);
+        showToast(sensiEnabled ? 'Đã BẬT Trợ lý AI Sensi!' : 'Đã TẮT Trợ lý AI Sensi và đẩy toàn bộ người đang chat ra ngoài.');
+      });
+
+      window.addEventListener('storage', (e) => {
+        if (e.key === SENSI_AI_KEY) {
+          setSensiEnabled(e.newValue !== 'false', true);
+        }
+      });
+
+      document.querySelectorAll('button[data-sensi-quick]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const text = btn.dataset.sensiQuick;
+          handleSensiUserMessage(text);
+        });
+      });
+
+      document.getElementById('sensiForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('sensiInput');
+        const text = input.value.trim();
+        if (!text) return;
+        input.value = '';
+        handleSensiUserMessage(text);
+      });
+
+      document.getElementById('sensiMessages').addEventListener('click', (e) => {
+        const applyBtn = e.target.closest('button[data-sensi-apply]');
+        if (!applyBtn) return;
+        const msg = sensiHistory[parseInt(applyBtn.dataset.sensiApply, 10)];
+        if (!msg || !msg.preset) return;
+        state.values = { ...msg.preset };
+        document.getElementById('activePresetBadge').textContent = msg.presetName || 'Gợi ý từ Sensi AI';
+        renderSliders();
+        updateAnalysisTip();
+        switchTab('custom');
+        showToast('Đã áp dụng bộ độ nhạy từ Sensi AI!');
+      });
+    }
+
+    function handleSensiUserMessage(text) {
+      if (!sensiEnabled) {
+        setSensiEnabled(false, true);
+        return;
+      }
+      sensiHistory.push({ sender: 'user', text });
+      const reply = generateSensiReply(text);
+      sensiHistory.push({ sender: 'sensi', ...reply });
+      if (sensiHistory.length > 30) sensiHistory = sensiHistory.slice(-30);
+      renderSensiMessages();
+    }
+
     // --- Event Wiring ---
     function init() {
       loadShopData();
@@ -2193,6 +2682,7 @@
       renderBrandDetails();
       setupShopEvents();
       setupAdminShopEvents();
+      setupSensiEvents();
       renderShop();
 
       if (typeof lucide !== 'undefined') {
