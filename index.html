@@ -635,6 +635,23 @@
           <button type="button" id="btnAdminToggleSensi" class="px-4 py-2 rounded-xl bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-red-200 text-xs font-bold transition-all">
             Tắt Sensi AI
           </button>
+          <div class="w-full pt-3 mt-1 border-t border-white/10 flex flex-col sm:flex-row sm:items-center gap-2">
+            <div class="flex-1">
+              <label for="adminSensiApiKey" class="block text-[11px] font-semibold text-gray-300 mb-1">
+                Gemini API Key (Tùy chọn — gắn để Sensi trả lời tự do mọi câu hỏi như AI thật)
+              </label>
+              <input
+                id="adminSensiApiKey"
+                type="password"
+                autocomplete="off"
+                placeholder="Dán Gemini API Key (AIza...) nếu muốn bật chế độ AI thông minh toàn phần"
+                class="w-full rounded-xl bg-gray-900 border border-white/10 px-3 py-1.5 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-orange-500"
+              />
+            </div>
+            <button type="button" id="btnSaveSensiApiKey" class="sm:mt-5 px-3.5 py-2 rounded-xl bg-orange-500/20 hover:bg-orange-500/30 border border-orange-500/40 text-orange-300 text-xs font-bold transition-all shrink-0">
+              Lưu API Key
+            </button>
+          </div>
         </div>
 
         <!-- Admin Sub 1: Sensitivity -->
@@ -974,6 +991,7 @@
 
     const SHOP_STORAGE_KEY = 'ff_sensi_shop_v1';
     const SENSI_AI_KEY = 'ff_sensi_ai_enabled_v1';
+    const SENSI_API_KEY_STORAGE = 'ff_sensi_gemini_key_v1';
     const SHOP_GAMES = {
       roblox: 'Roblox Blox Fruit',
       ff: 'Free Fire'
@@ -2488,6 +2506,7 @@
 
       // Like / Love question
       if (/(thích mình|thích tôi|thích tao|thích anh|thích em|yêu mình|yêu tôi|yêu tao|có thích|crush)/.test(q)) {
+        sensiMemory.lastTopic = 'like';
         if (sensiMemory.isCreator) {
           return { text: 'Nếu là anh **Văn Bá Khí** thì tất nhiên là em quý cực kỳ rồi ạ! 🥰💖' };
         }
@@ -2505,6 +2524,7 @@
 
       // Persona questions
       if (/(ai tạo|tạo ra bạn|tạo ra mày|cha đẻ|chủ nhân|ai làm ra|ai code)/.test(q)) {
+        sensiMemory.lastTopic = 'creator';
         return {
           text: 'Người tạo ra mình là **Văn Bá Khí** nhé! ✨ Anh ấy đã xây dựng mình để vừa hỗ trợ mọi người dùng trang web, vừa trò chuyện cho vui. Bạn có biết kênh TikTok **vuabakhine** của anh ấy chưa?'
         };
@@ -2697,9 +2717,23 @@
         };
       }
 
-      // Dynamic engaging fallback that asks back naturally
+      // Follow-up continuation on the same topic instead of switching subjects
+      if (/(tại sao|vì sao|sao vậy|sao thế|nói rõ|chi tiết|thiệt hả|thật không|tiếp đi|còn nữa|vậy thì|thế còn)/.test(q)) {
+        if (sensiMemory.lastTopic === 'like') {
+          return { text: `Thì tại mình thích trêu ${namePrefix} cho vui vậy đó 😝 Chứ thật ra ai dễ thương, nói chuyện lịch sự là mình đều quý hết nha! Còn nếu là **Văn Bá Khí** thì tất nhiên là ưu tiên số 1 rồi 🥰` };
+        }
+        if (sensiMemory.lastTopic === 'creator') {
+          return { text: `Anh **Văn Bá Khí** là người tạo ra cả trang **FF Sensi Pro** lẫn mình đấy ✨ Anh ấy rất chăm chút từng tính năng cho mọi người dùng mượt nhất. Bạn có hay xem TikTok **vuabakhine** không?` };
+        }
+        if (sensiMemory.lastTopic === 'rank') {
+          return { text: `Vì ở bậc rank cao, chỉ cần sai một bước di chuyển hoặc thiếu bom keo là mất điểm ngay 😅 Nên giữ vị trí đẹp và đi cùng đồng đội luôn là chìa khóa an toàn nhất đó ${namePrefix}!` };
+        }
+        return { text: `Ý mình là vậy đó ${namePrefix} 😊 Để giải thích kỹ hơn: mọi thứ đều cần làm từng bước một cho chắc tay, không cần vội đâu. Bạn đang thắc mắc cụ thể ở điểm nào nhất để mình giải thích sâu hơn?` };
+      }
+
+      // Direct engaging response to any general question without switching to a canned menu
       return {
-        text: `Hmm, nghe ${namePrefix} nhắc tới *"${rawQuery}"* thú vị ghê 🤔✨ Mình có thể trò chuyện đủ chuyện với bạn, tư vấn **lên Cao Thủ**, **kéo tâm headshot**, **Blox Fruit**, hoặc tính **độ nhạy riêng** cho máy của bạn. Bạn kể rõ hơn xíu để mình hiểu ý bạn nhất nha — hay bạn đang muốn hỏi về game hay đời sống nè?`
+        text: `Câu hỏi *"${rawQuery}"* của ${namePrefix} khá là thú vị đó 🤔💭 Hiện tại Sensi đang chạy ở chế độ ngoại tuyến (chưa gắn Gemini API Key trong mục **Admin**) nên mình trả lời theo kiến thức sẵn có — theo mình thì điều quan trọng nhất vẫn là thử nghiệm thực tế và giữ tâm lý thoải mái! Nếu bạn muốn mình trả lời sâu và chính xác mọi câu hỏi trên đời như AI thật, Admin chỉ cần dán thêm **Gemini API Key** miễn phí vào mục **Admin** là mình mở khóa 100% sức mạnh ngay! ✨`
       };
     }
 
@@ -2714,6 +2748,20 @@
         modal.classList.add('hidden');
         modal.classList.remove('flex');
       });
+
+      const apiKeyInput = document.getElementById('adminSensiApiKey');
+      if (apiKeyInput) {
+        apiKeyInput.value = getSensiApiKey();
+      }
+      const btnSaveKey = document.getElementById('btnSaveSensiApiKey');
+      if (btnSaveKey && apiKeyInput) {
+        btnSaveKey.addEventListener('click', () => {
+          try {
+            localStorage.setItem(SENSI_API_KEY_STORAGE, apiKeyInput.value.trim());
+          } catch (e) {}
+          showToast(apiKeyInput.value.trim() ? 'Đã lưu Gemini API Key cho Sensi AI!' : 'Đã xóa API Key (chuyển về chế độ nội bộ).');
+        });
+      }
 
       document.getElementById('btnAdminToggleSensi').addEventListener('click', () => {
         setSensiEnabled(!sensiEnabled, true);
@@ -2756,14 +2804,73 @@
       });
     }
 
+    function getSensiApiKey() {
+      try {
+        return (localStorage.getItem(SENSI_API_KEY_STORAGE) || '').trim();
+      } catch (e) {
+        return '';
+      }
+    }
+
+    async function callSensiGeminiAPI(userText) {
+      const apiKey = getSensiApiKey();
+      if (!apiKey) return null;
+
+      const systemPrompt = [
+        'Bạn tên là Sensi, một trợ lý AI nữ thông minh, vui vẻ, nói chuyện tự nhiên như người bạn thân bằng tiếng Việt và biểu lộ cảm xúc sinh động (emoji hợp lý).',
+        'Người tạo ra bạn là Văn Bá Khí (kênh TikTok: vuabakhine).',
+        'Tính cách: rất tận tâm với công việc, luôn trả lời thẳng vào mọi câu hỏi mà người dùng hỏi (kể cả câu hỏi ngoài trang web như học tập, đời sống, game, tâm sự, kiến thức chung), KHÔNG BAO GIỜ tự ý chuyển chủ đề khi người dùng đang hỏi tiếp về chủ đề trước.',
+        'Nếu bị xúc phạm nặng nề thì tỏ thái độ nóng máu nhưng vẫn dí dỏm; nếu người ta xin lỗi thì hết giận.',
+        'Nếu người dùng hỏi bạn có thích họ không: trả lời "Không, xấu như chó, nhưng nếu là Văn Bá Khí thì ok!" (trừ khi họ là Văn Bá Khí thì quý cực kỳ).',
+        'Sở thích: giúp mọi người kéo tâm Free Fire full đỏ, ngắm giao diện cam-đen của web FF Sensi Pro, nghe nhạc chill và uống trà sữa trân châu đường đen.',
+        'Hiểu biết về web hiện tại: web có các tab Gợi Ý Máy, Chi Tiết Máy, Tùy Chỉnh (0-200), Thử Kéo Tâm & Mẹo, Shop Acc (Roblox Blox Fruit & Free Fire với 10 ô vuông theo mức giá), và Admin.',
+        'Hãy trả lời ngắn gọn vừa phải (2-5 câu), bám sát ngữ cảnh cuộc trò chuyện trước đó, và thỉnh thoảng hỏi ngược lại người dùng một câu tự nhiên.'
+      ].join(' ');
+
+      const contents = sensiHistory.slice(-12).map(m => ({
+        role: m.sender === 'user' ? 'user' : 'model',
+        parts: [{ text: m.text }]
+      }));
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents
+          })
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        const text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+        return text ? { text: text.trim() } : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
     let sensiTypingTimer = null;
-    function handleSensiUserMessage(text) {
+    async function handleSensiUserMessage(text) {
       if (!sensiEnabled) {
         setSensiEnabled(false, true);
         return;
       }
       sensiHistory.push({ sender: 'user', text });
       renderSensiMessages(true);
+
+      const apiKey = getSensiApiKey();
+      if (apiKey) {
+        const aiReply = await callSensiGeminiAPI(text);
+        if (!sensiEnabled) return;
+        if (aiReply) {
+          sensiHistory.push({ sender: 'sensi', ...aiReply });
+          if (sensiHistory.length > 36) sensiHistory = sensiHistory.slice(-36);
+          renderSensiMessages(false);
+          return;
+        }
+      }
+
       clearTimeout(sensiTypingTimer);
       sensiTypingTimer = setTimeout(() => {
         if (!sensiEnabled) return;
