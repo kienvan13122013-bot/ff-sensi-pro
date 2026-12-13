@@ -776,7 +776,7 @@
         placeholder="Hỏi Sensi (VD: máy ASUS ROG 120Hz, cách dùng...)..."
         class="flex-1 rounded-xl bg-gray-900 border border-white/10 px-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-orange-500"
       />
-      <button type="submit" class="px-3 py-2 rounded-xl bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-400 hover:to-red-500 text-white text-xs font-bold transition-all shrink-0">
+      <button id="btnSendSensi" type="submit" class="px-3 py-2 rounded-xl bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-400 hover:to-red-500 disabled:opacity-50 text-white text-xs font-bold transition-all shrink-0">
         Gửi
       </button>
     </form>
@@ -2880,8 +2880,7 @@
         'Hãy trả lời ngắn gọn vừa phải (2-5 câu), bám sát ngữ cảnh cuộc trò chuyện trước đó, và thỉnh thoảng hỏi ngược lại người dùng một câu tự nhiên.'
       ].join(' ');
 
-      // Ensure contents starts with a 'user' turn and alternates cleanly
-      const rawTurns = sensiHistory.slice(-12).map(m => ({
+      const rawTurns = sensiHistory.slice(-8).map(m => ({
         role: m.sender === 'user' ? 'user' : 'model',
         text: m.text
       }));
@@ -2897,8 +2896,10 @@
         }
       });
 
-      const models = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-flash'];
+      const models = ['gemini-3.5-flash-lite', 'gemini-3.5-flash'];
       for (const model of models) {
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timeoutId = controller ? setTimeout(() => controller.abort(), 8500) : null;
         try {
           const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
             method: 'POST',
@@ -2906,51 +2907,73 @@
               'Content-Type': 'application/json',
               'x-goog-api-key': apiKey
             },
+            signal: controller ? controller.signal : undefined,
             body: JSON.stringify({
               systemInstruction: { parts: [{ text: systemPrompt }] },
               contents
             })
           });
+          if (timeoutId) clearTimeout(timeoutId);
+          if (res.status === 429) break;
           if (!res.ok) continue;
           const data = await res.json();
           const text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
           if (text) return { text: text.trim() };
         } catch (e) {
-          // Try next model
+          if (timeoutId) clearTimeout(timeoutId);
         }
       }
       return null;
     }
 
     let sensiTypingTimer = null;
+    let sensiIsBusy = false;
     async function handleSensiUserMessage(text) {
       if (!sensiEnabled) {
         setSensiEnabled(false, true);
         return;
       }
+      if (sensiIsBusy) return;
+      sensiIsBusy = true;
+
+      const sendBtn = document.getElementById('btnSendSensi');
+      if (sendBtn) sendBtn.disabled = true;
+
       sensiHistory.push({ sender: 'user', text });
       renderSensiMessages(true);
 
-      const apiKey = getSensiApiKey();
-      if (apiKey) {
-        const aiReply = await callSensiGeminiAPI(text);
-        if (!sensiEnabled) return;
-        if (aiReply) {
-          sensiHistory.push({ sender: 'sensi', ...aiReply });
-          if (sensiHistory.length > 36) sensiHistory = sensiHistory.slice(-36);
+      try {
+        const apiKey = getSensiApiKey();
+        if (apiKey) {
+          const aiReply = await callSensiGeminiAPI(text);
+          if (!sensiEnabled) return;
+          if (aiReply) {
+            sensiHistory.push({ sender: 'sensi', ...aiReply });
+            if (sensiHistory.length > 36) sensiHistory = sensiHistory.slice(-36);
+            renderSensiMessages(false);
+            return;
+          }
+        }
+
+        await new Promise(resolve => {
+          clearTimeout(sensiTypingTimer);
+          sensiTypingTimer = setTimeout(() => {
+            if (sensiEnabled) {
+              const reply = generateSensiReply(text);
+              sensiHistory.push({ sender: 'sensi', ...reply });
+              if (sensiHistory.length > 36) sensiHistory = sensiHistory.slice(-36);
+              renderSensiMessages(false);
+            }
+            resolve();
+          }, 260);
+        });
+      } finally {
+        sensiIsBusy = false;
+        if (sendBtn) sendBtn.disabled = false;
+        if (sensiEnabled && sensiChatOpen) {
           renderSensiMessages(false);
-          return;
         }
       }
-
-      clearTimeout(sensiTypingTimer);
-      sensiTypingTimer = setTimeout(() => {
-        if (!sensiEnabled) return;
-        const reply = generateSensiReply(text);
-        sensiHistory.push({ sender: 'sensi', ...reply });
-        if (sensiHistory.length > 36) sensiHistory = sensiHistory.slice(-36);
-        renderSensiMessages(false);
-      }, 320);
     }
 
     // --- Event Wiring ---
