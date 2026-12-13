@@ -648,10 +648,16 @@
                 class="w-full rounded-xl bg-gray-900 border border-white/10 px-3 py-1.5 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-orange-500"
               />
             </div>
-            <button type="button" id="btnSaveSensiApiKey" class="sm:mt-5 px-3.5 py-2 rounded-xl bg-orange-500/20 hover:bg-orange-500/30 border border-orange-500/40 text-orange-300 text-xs font-bold transition-all shrink-0">
-              Lưu API Key
-            </button>
+            <div class="sm:mt-5 flex items-center gap-2 shrink-0">
+              <button type="button" id="btnSaveSensiApiKey" class="px-3.5 py-2 rounded-xl bg-orange-500/20 hover:bg-orange-500/30 border border-orange-500/40 text-orange-300 text-xs font-bold transition-all">
+                Lưu API Key
+              </button>
+              <button type="button" id="btnTestSensiApiKey" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-gray-200 text-xs font-semibold transition-all">
+                Kiểm tra Key
+              </button>
+            </div>
           </div>
+          <p id="adminApiKeyStatus" class="w-full text-[11px] text-gray-400 hidden"></p>
         </div>
 
         <!-- Admin Sub 1: Sensitivity -->
@@ -2763,6 +2769,41 @@
         });
       }
 
+      const btnTestKey = document.getElementById('btnTestSensiApiKey');
+      const statusEl = document.getElementById('adminApiKeyStatus');
+      if (btnTestKey && apiKeyInput && statusEl) {
+        btnTestKey.addEventListener('click', async () => {
+          const key = apiKeyInput.value.trim();
+          if (!key) {
+            statusEl.textContent = 'Vui lòng dán API Key vào ô trước khi kiểm tra.';
+            statusEl.className = 'w-full text-[11px] text-yellow-400';
+            return;
+          }
+          try { localStorage.setItem(SENSI_API_KEY_STORAGE, key); } catch (e) {}
+          statusEl.textContent = 'Đang kiểm tra kết nối tới Gemini AI...';
+          statusEl.className = 'w-full text-[11px] text-gray-300';
+          try {
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: 'Chào Sensi' }] }] })
+            });
+            if (res.ok) {
+              statusEl.textContent = 'Kết nối Gemini AI thành công! Sensi đã sẵn sàng trả lời mọi câu hỏi.';
+              statusEl.className = 'w-full text-[11px] text-green-400 font-semibold';
+            } else {
+              const errData = await res.json().catch(() => ({}));
+              const errMsg = (errData && errData.error && errData.error.message) ? errData.error.message : `Mã lỗi HTTP ${res.status}`;
+              statusEl.textContent = `Chưa kết nối được (${errMsg}). Hãy kiểm tra lại API Key.`;
+              statusEl.className = 'w-full text-[11px] text-red-400';
+            }
+          } catch (e) {
+            statusEl.textContent = 'Lỗi mạng khi kiểm tra API Key. Vui lòng thử lại.';
+            statusEl.className = 'w-full text-[11px] text-red-400';
+          }
+        });
+      }
+
       document.getElementById('btnAdminToggleSensi').addEventListener('click', () => {
         setSensiEnabled(!sensiEnabled, true);
         showToast(sensiEnabled ? 'Đã BẬT Trợ lý AI Sensi!' : 'Đã TẮT Trợ lý AI Sensi và đẩy toàn bộ người đang chat ra ngoài.');
@@ -2827,27 +2868,43 @@
         'Hãy trả lời ngắn gọn vừa phải (2-5 câu), bám sát ngữ cảnh cuộc trò chuyện trước đó, và thỉnh thoảng hỏi ngược lại người dùng một câu tự nhiên.'
       ].join(' ');
 
-      const contents = sensiHistory.slice(-12).map(m => ({
+      // Ensure contents starts with a 'user' turn and alternates cleanly
+      const rawTurns = sensiHistory.slice(-12).map(m => ({
         role: m.sender === 'user' ? 'user' : 'model',
-        parts: [{ text: m.text }]
+        text: m.text
       }));
+      const firstUserIdx = rawTurns.findIndex(t => t.role === 'user');
+      const trimmedTurns = firstUserIdx >= 0 ? rawTurns.slice(firstUserIdx) : [{ role: 'user', text: userText }];
+      const contents = [];
+      trimmedTurns.forEach(t => {
+        const last = contents[contents.length - 1];
+        if (last && last.role === t.role) {
+          last.parts[0].text += '\n' + t.text;
+        } else {
+          contents.push({ role: t.role, parts: [{ text: t.text }] });
+        }
+      });
 
-      try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: systemPrompt }] },
-            contents
-          })
-        });
-        if (!res.ok) return null;
-        const data = await res.json();
-        const text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
-        return text ? { text: text.trim() } : null;
-      } catch (e) {
-        return null;
+      const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+      for (const model of models) {
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+              contents
+            })
+          });
+          if (!res.ok) continue;
+          const data = await res.json();
+          const text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+          if (text) return { text: text.trim() };
+        } catch (e) {
+          // Try next model
+        }
       }
+      return null;
     }
 
     let sensiTypingTimer = null;
