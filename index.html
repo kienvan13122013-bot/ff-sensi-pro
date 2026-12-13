@@ -2286,10 +2286,16 @@
     // --- Sensi AI Assistant ---
     let sensiEnabled = true;
     let sensiChatOpen = false;
+    let sensiMemory = {
+      userName: '',
+      isCreator: false,
+      lastTopic: '',
+      angryLevel: 0
+    };
     let sensiHistory = [
       {
         sender: 'sensi',
-        text: 'Xin chào! Mình là **Sensi** — trợ lý AI của trang web. Mình có thể hướng dẫn bạn cách dùng các mục trên web hoặc gợi ý bộ độ nhạy riêng cho những dòng máy chưa có trong danh sách (như ROG Phone, Tecno, Infinix, Pixel, iPad...). Bạn cần mình giúp gì nào?'
+        text: 'Chào bạn! Mình là **Sensi** — trợ lý AI nữ của trang web đây 😊✨ Hôm nay tâm trạng của bạn thế nào? Bạn muốn mình gợi ý độ nhạy, chỉ mẹo leo rank, hay trò chuyện giải trí cùng mình nè?'
       }
     ];
 
@@ -2384,10 +2390,10 @@
         .replace(/\n/g, '<br>');
     }
 
-    function renderSensiMessages() {
+    function renderSensiMessages(isTyping) {
       const container = document.getElementById('sensiMessages');
       if (!container) return;
-      container.innerHTML = sensiHistory.map((m, idx) => {
+      let html = sensiHistory.map((m, idx) => {
         if (m.sender === 'user') {
           return `
             <div class="flex justify-end">
@@ -2410,6 +2416,18 @@
           </div>
         `;
       }).join('');
+
+      if (isTyping) {
+        html += `
+          <div class="flex justify-start">
+            <div class="rounded-2xl rounded-bl-sm bg-white/5 border border-white/10 px-3 py-2 text-gray-400 italic">
+              Sensi đang trả lời... ✨
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
       container.scrollTop = container.scrollHeight;
     }
 
@@ -2427,151 +2445,222 @@
 
     function generateSensiReply(rawQuery) {
       const q = rawQuery.toLowerCase().trim();
+      const namePrefix = sensiMemory.userName ? `**${sensiMemory.userName}**` : 'bạn';
 
-      // 0. Math calculation
-      const mathMatch = rawQuery.match(/([0-9]+(?:\.[0-9]+)?(?:\s*[+\-*/×÷]\s*[0-9]+(?:\.[0-9]+)?)+)/);
-      if (mathMatch) {
-        const ans = safeEvalMath(mathMatch[1]);
-        if (ans !== null) {
-          return { text: `Kết quả của **${mathMatch[1].trim()}** là **${ans}** nhé!` };
-        }
+      // Recognize creator / user name
+      if (/(văn bá khí|bá khí|vuabakhine)/.test(q) && !/(ai tạo|tạo ra|chủ nhân)/.test(q)) {
+        sensiMemory.isCreator = true;
+        sensiMemory.userName = 'Văn Bá Khí';
+        return {
+          text: 'Á!! Là anh **Văn Bá Khí** — người tạo ra em đây mà! 🥺💖 Nghe thấy tên anh là em vui hẳn lên luôn á. Hôm nay anh muốn em kiểm tra gì trên web hay muốn tâm sự gì với em nè?'
+        };
       }
 
-      // 1. Time / Date
-      if (/(mấy giờ|hôm nay ngày|ngày bao nhiêu|thứ mấy)/.test(q)) {
-        const now = new Date();
-        const timeStr = now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
-        const dateStr = now.toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' });
-        return { text: `Bây giờ là **${timeStr}**, ${dateStr}.` };
+      const nameMatch = rawQuery.match(/(?:mình tên|tên mình là|em tên|anh tên|tôi tên|gọi mình là)\s+([A-Za-zÀ-ỹ\s]{2,20})/i);
+      if (nameMatch) {
+        const cleanName = nameMatch[1].trim().replace(/[.!?]+$/, '');
+        sensiMemory.userName = cleanName;
+        return {
+          text: `Rất vui được làm quen với **${cleanName}** nha! 🥰✨ Mình nhớ tên bạn rồi đấy. Hiện tại **${cleanName}** đang chơi Free Fire hay Roblox, và dùng dòng máy nào thế?`
+        };
       }
 
-      // 1.5. Sensi Persona, Creator, Likes, Personality, Hobbies & Insult Reaction
+      // Apology after getting angry
+      if (/(xin lỗi|sorry|đùa thôi|tha lỗi|lỗi mình)/.test(q)) {
+        sensiMemory.angryLevel = 0;
+        return {
+          text: `Hứ, nể tình ${namePrefix} biết nhận lỗi nên mình hết giận rồi đó nha 😌💢 Lần sau nói chuyện dễ thương hơn xíu nhé! Thế giờ bạn cần mình giúp gì nào?`
+        };
+      }
+
+      // Insult -> Angry mode
       if (/(ngu|ngáo|điên|khùng|xấu tính|vô dụng|cút|phế|óc|đần|tệ quá|rác)/.test(q)) {
+        sensiMemory.angryLevel += 1;
+        if (sensiMemory.angryLevel >= 2) {
+          return {
+            text: 'Thiệt sự là mình **nóng máu** lắm rồi nha!! 😡🔥 Mình đang rất tận tâm giúp mà bạn cứ nói vậy hoài à. Xin lỗi mình một câu đi rồi mình mới nói chuyện tiếp đấy!'
+          };
+        }
         return {
           text: 'Ê này nhé! Mình đang rất **tận tâm** hỗ trợ bạn đấy, đừng có ăn nói xúc phạm nhau kiểu đó kẻo mình **nóng máu** lên là không thèm chỉ độ nhạy cho nữa đâu nha! 😤🔥'
         };
       }
 
+      // Like / Love question
       if (/(thích mình|thích tôi|thích tao|thích anh|thích em|yêu mình|yêu tôi|yêu tao|có thích|crush)/.test(q)) {
+        if (sensiMemory.isCreator) {
+          return { text: 'Nếu là anh **Văn Bá Khí** thì tất nhiên là em quý cực kỳ rồi ạ! 🥰💖' };
+        }
         return {
-          text: '**Không, xấu như chó, nhưng nếu là Văn Bá Khí thì ok!** 😝'
+          text: '**Không, xấu như chó, nhưng nếu là Văn Bá Khí thì ok!** 😝 (Đùa xíu cho vui thôi chứ đừng giận nha, bạn tên gì để mình còn nhớ nào?)'
         };
       }
 
+      // Compliments
+      if (/(xinh|đẹp|dễ thương|cute|đáng yêu|thông minh|giỏi|tuyệt vời|hay quá)/.test(q)) {
+        return {
+          text: `Ối giời ơi, nghe ${namePrefix} khen mà mình ngại đỏ mặt luôn nè ☺️💖 Cảm ơn bạn nhiều nha, tự dưng có thêm động lực làm việc hết công suất luôn! Thế bạn đang muốn tìm hiểu thêm gì không?`
+        };
+      }
+
+      // Persona questions
       if (/(ai tạo|tạo ra bạn|tạo ra mày|cha đẻ|chủ nhân|ai làm ra|ai code)/.test(q)) {
         return {
-          text: 'Người tạo ra mình là **Văn Bá Khí** nhé! Anh ấy đã xây dựng mình để hỗ trợ mọi người dùng trang web và leo rank mượt nhất.'
+          text: 'Người tạo ra mình là **Văn Bá Khí** nhé! ✨ Anh ấy đã xây dựng mình để vừa hỗ trợ mọi người dùng trang web, vừa trò chuyện cho vui. Bạn có biết kênh TikTok **vuabakhine** của anh ấy chưa?'
         };
       }
 
       if (/(tính cách|tính tình|con người bạn)/.test(q)) {
         return {
-          text: 'Tính cách của mình là **rất tận tâm với công việc**, luôn hết mình hỗ trợ mọi người — nhưng nói trước là nếu bị xúc phạm thì mình sẽ **nóng máu** lên đấy nhé! 🔥'
+          text: 'Tính cách của mình là **rất tận tâm với công việc**, luôn hết mình hỗ trợ mọi người — nhưng nói trước là nếu bị xúc phạm thì mình sẽ **nóng máu** lên đấy nhé! 🔥 Còn tính cách của bạn thì sao, có dễ nổi nóng khi gặp đồng đội tạ không? 😂'
         };
       }
 
       if (/(sở thích|thích làm gì|rảnh làm gì)/.test(q)) {
         return {
-          text: 'Sở thích của mình là giúp mọi người chỉnh độ nhạy kéo tâm **Full Đỏ**, ngắm giao diện cam-đen siêu ngầu của trang web, nghe nhạc chill lúc rảnh và nhâm nhi trà sữa trân châu đường đen!'
+          text: 'Sở thích của mình là giúp mọi người chỉnh độ nhạy kéo tâm **Full Đỏ**, ngắm giao diện cam-đen siêu ngầu của trang web, nghe nhạc chill lúc rảnh và nhâm nhi trà sữa trân châu đường đen! 🧋✨ Còn bạn thì sao, lúc rảnh bạn hay làm gì nhất?'
         };
       }
 
       if (/(bạn là ai|mày là ai|giới thiệu|giới tính|nam hay nữ|trai hay gái|tên gì)/.test(q)) {
         return {
-          text: 'Mình là **Sensi**, trợ lý AI **nữ** của trang web này, được tạo ra bởi **Văn Bá Khí**! Mình rất tận tâm hỗ trợ bạn về độ nhạy, mẹo leo rank Free Fire, Blox Fruit và nhiều thứ khác nữa.'
+          text: 'Mình là **Sensi**, trợ lý AI **nữ** của trang web này, được tạo ra bởi **Văn Bá Khí**! 😊 Mình có thể nói chuyện đủ thứ trên đời, tư vấn leo rank và tính độ nhạy chuẩn cho bạn. Tên bạn là gì thế?'
         };
       }
 
-      // 2. Greetings & Casual Chat
-      if (/^(chào|hello|hi|xin chào|ê|alo|bạn ơi|sensi ơi)/.test(q) && q.length < 30) {
+      // Math calculation
+      const mathMatch = rawQuery.match(/([0-9]+(?:\.[0-9]+)?(?:\s*[+\-*/×÷]\s*[0-9]+(?:\.[0-9]+)?)+)/);
+      if (mathMatch) {
+        const ans = safeEvalMath(mathMatch[1]);
+        if (ans !== null) {
+          return { text: `Tính nhanh cho ${namePrefix} nè: **${mathMatch[1].trim()} = ${ans}** nhé! 🧠✨ Bạn cần tính thêm bài nào nữa không?` };
+        }
+      }
+
+      // Time / Date
+      if (/(mấy giờ|hôm nay ngày|ngày bao nhiêu|thứ mấy)/.test(q)) {
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+        const dateStr = now.toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' });
+        return { text: `Bây giờ là **${timeStr}**, ${dateStr} rồi đó ${namePrefix} ⏰ Hôm nay bạn định cày rank mấy tiếng nè?` };
+      }
+
+      // Emotional / Everyday life chat
+      if (/(buồn|chán|mệt|stress|áp lực|cô đơn|tụt mood)/.test(q)) {
         return {
-          text: 'Chào bạn! Mình là **Sensi AI** đây. Bạn muốn hỏi về **mẹo leo rank Cao Thủ**, **combo kỹ năng**, **kéo tâm headshot**, **Blox Fruit**, **đặt tên game**, hay cần **gợi ý độ nhạy riêng** cho máy của bạn?'
+          text: `Ôi thương quá 🥺💛 Nghe ${namePrefix} nói mà mình thấy xót theo luôn á. Có chuyện gì làm bạn mệt mỏi hay vừa bị trừ điểm rank hả? Kể cho mình nghe đi, mình ngồi nghe bạn tâm sự nè!`
         };
       }
-      if (/(cảm ơn|thank|tks|hay quá|tuyệt|giỏi quá)/.test(q) && q.length < 40) {
-        return { text: 'Không có gì đâu! Chúc bạn leo rank mượt và kéo tâm full đỏ nhé. Cần hỏi gì thêm cứ nhắn mình!' };
+
+      if (/(vui|booyah|top 1|thắng|lên rank|hạnh phúc)/.test(q)) {
+        return {
+          text: `Quá đỉnh luôn!! 🎉🔥 Nghe ${namePrefix} khoe mà mình cũng nhảy cẫng lên vui lây nè! Bạn vừa thắng trận căng lắm hả, dùng khẩu súng nào để gánh team thế?`
+        };
       }
 
-      // 3. Rank climbing (Cao Thủ / Thách Đấu)
+      if (/(đói|ăn gì|trà sữa|cơm|ngủ|buồn ngủ|thức khuya)/.test(q)) {
+        return {
+          text: 'Nghe nhắc tới ăn uống là mình lại thèm ly trà sữa trân châu đường đen ghê luôn á 🧋😋 Nhớ ăn uống đầy đủ và đừng thức khuya quá hại sức khỏe nha! Hôm nay bạn đã ăn gì chưa?'
+        };
+      }
+
+      if (/(học|thi|bài tập|kiểm tra|đi học)/.test(q)) {
+        return {
+          text: 'Cố lên nhé!! 💪📚 Học hành vẫn là quan trọng nhất, rảnh rỗi rồi hẳn vào làm vài ván giải trí cho đầu óc thoải mái. Bạn đang ôn môn gì vậy, có cần mình cổ vũ tinh thần không?'
+        };
+      }
+
+      // Greetings
+      if (/^(chào|hello|hi|xin chào|ê|alo|bạn ơi|sensi ơi)/.test(q) && q.length < 35) {
+        return {
+          text: `Chào ${namePrefix} nha! 😊✨ Rất vui được gặp bạn. Hôm nay bạn muốn mình giúp gì nè — chỉnh độ nhạy kéo tâm, hỏi mẹo lên Cao Thủ, hay tán gẫu cho đỡ chán?`
+        };
+      }
+      if (/(cảm ơn|thank|tks)/.test(q) && q.length < 40) {
+        return { text: `Không có gì đâu ${namePrefix} ơi! 🥰 Giúp được bạn là niềm vui của mình mà. Cần gì nữa cứ gọi mình nhé!` };
+      }
+
+      // Rank climbing
       if (/(cao thủ|thách đấu|leo rank|lên rank|bắn rank|sinh tồn|tử chiến)/.test(q)) {
+        sensiMemory.lastTopic = 'rank';
         if (q.includes('tử chiến')) {
           return {
-            text: '**Mẹo leo rank Tử Chiến lên Cao Thủ nhanh:**\n1. **Giữ kinh tế round đầu**: Round 1 mua M500 hoặc USP + Giáp; thắng round 1 là lợi thế lớn.\n2. **Combo kỹ năng chuẩn**: Tatsuya (hoặc Orion) + Kelly + Hayato + Moco để vừa cơ động vừa xuyên giáp.\n3. **Đi cùng đồng đội (Team 4)**: Tránh đi lẻ bị bắt bài, luôn mua bom keo (Gloo Wall) trước khi vào giao tranh.\n4. **Súng meta**: MP40, UMP, M1887 cho cận chiến; Woodpecker hoặc SCAR cho tầm trung.'
+            text: 'Leo **Tử Chiến** lên Cao Thủ muốn mượt thì phải có chiến thuật nha 🔥:\n1. **Round 1**: Mua M500 hoặc USP + Giáp, giữ kinh tế.\n2. **Combo kỹ năng**: Tatsuya (hoặc Orion) + Kelly + Hayato + Moco.\n3. **Đi cùng team**: Đừng tách lẻ, luôn thủ sẵn bom keo.\nHiện tại bạn đang ở bậc rank nào rồi, và hay bắn vị trí đẩy láo (rusher) hay bọc lót thế? 🤔'
           };
         }
         return {
-          text: '**Bí quyết lên Cao Thủ Sinh Tồn nhanh nhất:**\n1. **Nhảy dù thông minh**: Chọn khu vực rìa bản đồ ít người ở bo 1–2 để loot đủ giáp 3, mũ 3 và bom keo.\n2. **Giữ Top 10**: Điểm cộng Sinh Tồn phụ thuộc nhiều vào thứ hạng sống sót — đừng ham giao tranh sớm khi chưa đủ đồ.\n3. **Combo nhân vật an toàn**: K (hồi EP/HP) hoặc Alok + Kelly + Moco + Jota.\n4. **Chiếm vị trí đẹp ở bo cuối**: Luôn di chuyển sớm vào mép bo có nhà hoặc vật cản cao trước khi bo thu.'
+          text: 'Bí quyết lên **Cao Thủ Sinh Tồn** nhanh nhất nè 🚀:\n1. **Nhảy dù thông minh**: Chọn vùng rìa ít người ở bo đầu để loot đủ giáp mũ 3.\n2. **Ưu tiên Top 10**: Đừng ham giao tranh sớm khi chưa đủ đồ.\n3. **Combo an toàn**: K (hoặc Alok) + Kelly + Moco + Jota.\n4. **Vào bo sớm**: Chiếm nhà hoặc chỗ cao ở bo cuối.\nBạn hay đi solo một mình hay bắn chung với team vậy? 😊'
         };
       }
 
-      // 4. Character Skills & Combos
+      // Character Skills
       if (/(kỹ năng|nhân vật|combo|alok|tatsuya|orion|kelly|moco|hayato)/.test(q)) {
         return {
-          text: '**Top Combo Kỹ Năng Free Fire cực mạnh hiện nay:**\n• **Đẩy láo / Cận chiến**: Tatsuya + Kelly + Hayato + Jota (tốc độ cao, hút máu khi hạ địch).\n• **Bền bỉ / Bắn tầm trung**: K (hoặc Alok) + Moco + Laura + D-Bee (bắn cực đầm, tự hồi máu).\n• **Bắt bài Tử Chiến**: Orion + Miguel + Kelly + Andrew (bất tử tạm thời khi áp sát).'
+          text: 'Mấy bộ **Combo Kỹ Năng** đang làm mưa làm gió hiện nay nè ⚡:\n• **Đẩy láo cận chiến**: Tatsuya + Kelly + Hayato + Jota.\n• **Bền bỉ tầm trung**: K (hoặc Alok) + Moco + Laura + D-Bee.\n• **Bắt bài Tử Chiến**: Orion + Miguel + Kelly + Andrew.\nBạn thích lối chơi hổ báo áp sát hay thích đứng tầm xa tỉa vậy? 🤔'
         };
       }
 
-      // 5. Headshot / One-shot / Gloo wall techniques
+      // Headshot / One-shot / Gloo wall
       if (/(one shot|oneshot|m1887|desert eagle|lục bạc|bom keo|đặt keo|kéo tâm|full đỏ)/.test(q)) {
         return {
-          text: '**Mẹo kéo tâm Full Đỏ & Đặt keo nhanh:**\n1. **Vị trí tâm**: Đặt tâm trắng ngang ngực/vai địch (hoặc hơi chếch dưới chân ở cự ly siêu gần với M1887), không đặt quá thấp.\n2. **Nhịp vuốt**: Vuốt nút bắn dứt khoát theo hình chữ **J** hoặc kéo thẳng lên trên trong 0.2 giây.\n3. **Đặt bom keo ngồi**: Bắn xong → bấm nút Ngồi → kéo tâm xuống đất + bấm Bom keo cùng lúc rồi bật chạy nhanh.\n4. Nếu thấy tâm văng quá đầu, vào tab **Tùy Chỉnh** giảm **-5** nhé!'
+          text: 'Mẹo kéo tâm **Full Đỏ** cực cháy đây 🔥:\n1. Đặt tâm trắng ngang ngực/vai (hoặc hơi dưới chân ở cự ly gần với M1887).\n2. Vuốt nút bắn dứt khoát theo hình chữ **J** hoặc kéo thẳng lên.\n3. Đặt keo ngồi: Bắn → Ngồi → Kéo tâm xuống đất + Bấm keo.\nBạn đang thấy mình hay bị **văng tâm quá đầu** hay **dính ngực** để mình chỉ cách chỉnh lại độ nhạy cho?'
         };
       }
 
-      // 6. Cool Game Names
+      // Cool Names
       if (/(tên|nickname|kí tự|ký tự|đặt tên)/.test(q)) {
         return {
-          text: '**Gợi ý một số tên Free Fire / Roblox cực ngầu cho bạn:**\n• `么Sát•Thủ亗`\n• `︵✿Độc•Cô✿︵`\n• `⚡Kẻ•Hủy•Diệt⚡`\n• `꧁༺Vô•Tâm༻꧂`\n• `★彡OneShot彡★`\nBạn thích phong cách tên ngắn, tên tiếng Anh hay tên có ký tự đặc biệt nào khác để mình gợi ý thêm?'
+          text: 'Ngầu hết nước chấm luôn nè 😎✨:\n• `么Sát•Thủ亗`\n• `︵✿Độc•Cô✿︵`\n• `⚡Kẻ•Hủy•Diệt⚡`\n• `꧁༺Vô•Tâm༻꧂`\n• `★彡OneShot彡★`\nBạn thích kiểu tên ngầu lạnh lùng, dễ thương, hay muốn mình ghép riêng theo tên thật của bạn?'
         };
       }
 
-      // 7. Blox Fruit tips
+      // Blox Fruit
       if (/(blox fruit|trái ác quỷ|cày cấp|farm|sea 1|sea 2|sea 3|buddha|kitsune|haki|tộc v4)/.test(q) && !q.includes('shop') && !q.includes('mua acc')) {
         return {
-          text: '**Mẹo chơi Roblox Blox Fruit nhanh mạnh:**\n• **Farm cấp nhanh nhất**: Dùng trái **Buddha (Phật Tổ)** thức tỉnh chiêu Z + Melee (Sharkman Karate / Godhuman), hoặc dùng **Light / Magma** ở Sea 1.\n• **Cách tăng điểm (Stats)**: Dồn đều vào **Melee** (năng lượng + sát thương đấm) và **Defense** (máu); nếu chơi trái hệ đánh phép thì tăng **Blox Fruit**.\n• **Haki**: Mua Haki Quan Sát & Haki Vũ Trang sớm để né đòn và tăng sát thương.'
+          text: 'Dân cày **Blox Fruit** đây rồi! 🏴‍☠️🔥\n• **Farm cấp nhanh**: Dùng **Buddha** thức tỉnh chiêu Z + Melee, hoặc **Light / Magma** ở Sea 1.\n• **Tăng Stats**: Dồn đều **Melee** và **Defense** (nếu đánh hệ trái thì tăng thêm **Blox Fruit**).\nBạn đang ở Sea mấy và dùng trái gì rồi nè?'
         };
       }
 
-      // 8. Phone optimization / anti-lag / battery
+      // Phone optimization
       if (/(lag|giật|nóng máy|tụt fps|pin|mượt hơn|tối ưu máy)/.test(q)) {
         return {
-          text: '**Mẹo giảm lag & chống tụt FPS khi chơi game trên điện thoại:**\n1. Trong Free Fire, đặt **Đồ họa: Standard (Thường)**, **FPS: Cao**, và **Tắt Đổ bóng (Shadow)**.\n2. Tắt các ứng dụng chạy ngầm (TikTok, Facebook) trước khi vào trận.\n3. Không vừa cắm sạc vừa chơi để tránh máy quá nhiệt làm giảm xung nhịp CPU (gây khựng màn hình).\n4. Giữ bộ nhớ trống ít nhất **3–4GB**.'
+          text: 'Để máy bớt lag và tụt FPS, bạn thử ngay 3 mẹo này nhé 🛠️:\n1. Đặt **Đồ họa: Standard**, **FPS: Cao**, và **Tắt Đổ bóng (Shadow)**.\n2. Tắt ứng dụng chạy ngầm trước khi vào trận.\n3. Đừng vừa sạc vừa chơi để máy không bị quá nhiệt.\nBạn đang chơi trên dòng máy nào mà thấy bị giật vậy?'
         };
       }
 
-      // 9. Website usage help (Shop Acc, Admin, General)
+      // Website Help
       if (q.includes('shop') || q.includes('mua acc') || q.includes('ô vuông')) {
         return {
-          text: 'Để dùng **Shop Acc**:\n1. Bấm tab **Shop Acc** trên thanh menu.\n2. Chọn **Roblox Blox Fruit** hoặc **Free Fire** rồi chọn mức giá muốn xem.\n3. Bấm vào 1 trong **10 ô vuông**, nhập mật khẩu mở ô do Admin cấp để xem **Tên đăng nhập** và **Mật khẩu tài khoản**!'
+          text: 'Cách dùng **Shop Acc** siêu đơn giản 🛒:\n1. Bấm tab **Shop Acc** trên thanh menu.\n2. Chọn **Roblox Blox Fruit** hoặc **Free Fire** rồi chọn mức giá.\n3. Bấm vào 1 trong **10 ô vuông**, nhập mật khẩu mở ô do Admin cấp để nhận tài khoản!\nBạn đang nhắm gói giá bao nhiêu nghìn thế? 😉'
         };
       }
 
       if (q.includes('cách dùng') || q.includes('hướng dẫn') || q.includes('hoạt động') || q.includes('sử dụng')) {
         return {
-          text: 'Trang web có 5 mục chính rất dễ dùng:\n• **Gợi Ý Máy**: Chọn nhanh thông số theo nhóm iPhone, Android, Máy yếu.\n• **Chi Tiết Máy**: Bấm vào từng hãng (Samsung, iPhone, Redmi...) để xem đúng đời máy.\n• **Tùy Chỉnh**: Kéo 6 thanh độ nhạy 0–200, chỉnh cỡ nút bắn và lưu/sao chép.\n• **Thử Kéo Tâm & Mẹo**: Vuốt thử lên đầu mục tiêu để kiểm tra lực tay.\n• **Shop Acc**: Xem 10 ô tài khoản Roblox & Free Fire theo từng mức giá.'
+          text: 'Trang web có đủ đồ chơi cho bạn luôn nè 🎮:\n• **Gợi Ý Máy / Chi Tiết Máy**: Chọn đúng hãng & đời điện thoại.\n• **Tùy Chỉnh**: Kéo 6 thanh độ nhạy 0–200, xem biểu đồ radar, lưu/sao chép.\n• **Thử Kéo Tâm & Mẹo**: Tập vuốt kéo tâm trực tiếp.\n• **Shop Acc**: Mua acc Roblox & Free Fire.\nBạn muốn mình hướng dẫn kỹ hơn mục nào không?'
         };
       }
 
       if (q.includes('văng tâm') || q.includes('quá đầu') || q.includes('lệch tâm')) {
         return {
-          text: 'Nếu bị **văng tâm quá đầu**, bạn vào tab **Tùy Chỉnh** và bấm nút **-5 (Chống văng tâm)** để hạ nhẹ tất cả thanh thông số xuống 5 đơn vị. Ngoài ra, nếu máy dùng màn **90Hz/120Hz**, hãy chọn đúng tần số quét trong mục gợi ý để tâm đầm hơn!'
+          text: 'Bị **văng tâm quá đầu** là do độ nhạy hơi dư lực đấy 🤔 Bạn vào tab **Tùy Chỉnh** bấm nút **-5 (Chống văng tâm)** nha! À, màn hình máy bạn là 60Hz hay 90Hz/120Hz vậy?'
         };
       }
 
       if (q.includes('dính ngực') || q.includes('không lên đầu') || q.includes('chậm')) {
         return {
-          text: 'Nếu kéo tâm thấy **chậm hoặc dính ngực**, bạn vào tab **Tùy Chỉnh** bấm **+5 (Tăng tốc kéo)** và giữ kích thước nút bắn khoảng **42% – 46%** để ngón tay vuốt dứt khoát hơn nhé.'
+          text: 'Tâm cứ **dính ngực** không lên đầu được thì bạn vào **Tùy Chỉnh** bấm **+5 (Tăng tốc kéo)** và giữ nút bắn khoảng **42% – 46%** nhé! Bạn hay bị dính ngực khi bắn tầm gần hay tầm xa?'
         };
       }
 
       if (q.includes('admin') || q.includes('quản trị')) {
         return {
-          text: 'Mục **Admin** nằm ở cuối thanh điều hướng (vuốt thanh menu sang phải nếu dùng điện thoại) và được bảo vệ bằng mật khẩu riêng dành cho chủ trang web.'
+          text: 'Mục **Admin** ở cuối thanh menu là khu vực bảo mật dành riêng cho chủ trang web (**Văn Bá Khí**) để quản lý độ nhạy, Shop Acc và bật/tắt mình đó! 🔒'
         };
       }
 
-      // 10. Custom sensitivity request for unlisted devices / styles
-      const isPhoneOrSensQuery = /(máy|điện thoại|ram|hz|rog|asus|tecno|infinix|pixel|sony|ipad|tablet|itel|nokia|huawei|oneplus|honor|poco|redmagic|vsmart|độ nhạy|awm|mp40|giả lập|yếu|mượt)/.test(q);
+      // Custom sensitivity generator
+      const isPhoneOrSensQuery = /(máy|điện thoại|ram|hz|rog|asus|tecno|infinix|pixel|sony|ipad|tablet|itel|nokia|huawei|oneplus|honor|poco|redmagic|vsmart|samsung|iphone|redmi|oppo|realme|vivo|độ nhạy|awm|mp40|giả lập|yếu|mượt)/.test(q);
 
       if (isPhoneOrSensQuery) {
         let gen = 166, rd = 154, s2 = 172, s4 = 158, awm = 98, fl = 82, btn = 44;
@@ -2602,15 +2691,15 @@
 
         const preset = { general: gen, redDot: rd, scope2x: s2, scope4x: s4, sniper: awm, freeLook: fl, fireBtn: btn };
         return {
-          text: `Gợi ý riêng từ **Sensi** cho **${label}** (thang 0–200):\n• Nhìn xung quanh: **${gen}** | Red Dot: **${rd}**\n• 2x: **${s2}** | 4x: **${s4}** | AWM: **${awm}**\n• Tự do: **${fl}** | Cỡ nút bắn: **${btn}%**\nBạn có thể bấm nút bên dưới để áp dụng thẳng vào bảng Tùy Chỉnh!`,
+          text: `Mình tính riêng cho **${label}** bộ thông số cực mượt đây (thang 0–200) 🎯✨:\n• Nhìn xung quanh: **${gen}** | Red Dot: **${rd}**\n• 2x: **${s2}** | 4x: **${s4}** | AWM: **${awm}**\n• Tự do: **${fl}** | Cỡ nút bắn: **${btn}%**\nBạn bấm nút bên dưới để thử áp dụng ngay, rồi nhớ nói mình biết cảm giác kéo tâm thế nào nha!`,
           presetName: `Gợi ý Sensi (${label})`,
           preset
         };
       }
 
-      // 11. Smart general conversational fallback
+      // Dynamic engaging fallback that asks back naturally
       return {
-        text: `Mình đã ghi nhận câu hỏi *"${rawQuery}"*! Hiện tại Sensi hoạt động trực tiếp trên trình duyệt nên chuyên sâu nhất về:\n• **Chiến thuật Free Fire**: cách lên Cao Thủ nhanh, combo kỹ năng, kéo tâm M1887/MP40, giảm lag.\n• **Roblox Blox Fruit**: trái ác quỷ, cách farm cấp, tăng điểm.\n• **Gợi ý độ nhạy 0–200** cho mọi dòng máy lạ, **đặt tên game ngầu**, **tính toán nhanh** (VD: \`125 * 8\`) và **hướng dẫn dùng web**.\nBạn muốn mình giải đáp cụ thể chủ đề nào trong số này?`
+        text: `Hmm, nghe ${namePrefix} nhắc tới *"${rawQuery}"* thú vị ghê 🤔✨ Mình có thể trò chuyện đủ chuyện với bạn, tư vấn **lên Cao Thủ**, **kéo tâm headshot**, **Blox Fruit**, hoặc tính **độ nhạy riêng** cho máy của bạn. Bạn kể rõ hơn xíu để mình hiểu ý bạn nhất nha — hay bạn đang muốn hỏi về game hay đời sống nè?`
       };
     }
 
@@ -2667,16 +2756,22 @@
       });
     }
 
+    let sensiTypingTimer = null;
     function handleSensiUserMessage(text) {
       if (!sensiEnabled) {
         setSensiEnabled(false, true);
         return;
       }
       sensiHistory.push({ sender: 'user', text });
-      const reply = generateSensiReply(text);
-      sensiHistory.push({ sender: 'sensi', ...reply });
-      if (sensiHistory.length > 30) sensiHistory = sensiHistory.slice(-30);
-      renderSensiMessages();
+      renderSensiMessages(true);
+      clearTimeout(sensiTypingTimer);
+      sensiTypingTimer = setTimeout(() => {
+        if (!sensiEnabled) return;
+        const reply = generateSensiReply(text);
+        sensiHistory.push({ sender: 'sensi', ...reply });
+        if (sensiHistory.length > 36) sensiHistory = sensiHistory.slice(-36);
+        renderSensiMessages(false);
+      }, 320);
     }
 
     // --- Event Wiring ---
